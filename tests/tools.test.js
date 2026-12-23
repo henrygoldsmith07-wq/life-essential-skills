@@ -129,6 +129,19 @@ t('review validation asks for one action', () => {
   assert.strictEqual(T.validateReview(r).length, 0);
 });
 
+t('review validation rejects impossible calendar dates but keeps leap days', () => {
+  const r = T.emptyReview();
+  r.practised = 'budget'; r.priorities[0].action = 'cook once';
+  for (const bad of ['2026-13-45', '2026-02-31', '2026-00-10', '2026-02-29']) {
+    r.reviewDate = bad;
+    assert.ok(T.validateReview(r).some(w => /real date/.test(w)), bad + ' should be rejected');
+  }
+  for (const good of ['2024-02-29', '2026-12-01']) {
+    r.reviewDate = good;
+    assert.ok(!T.validateReview(r).some(w => /real date/.test(w)), good + ' should be accepted');
+  }
+});
+
 t('storage keys isolate profiles', () => {
   assert.notStrictEqual(T.storageKey('a'), T.storageKey('b'));
   assert.ok(T.storageKey('a').includes('a'));
@@ -179,6 +192,18 @@ t('decision validation asks for a question and a reason', () => {
   d.reason = 'Closer to work and the exit terms are clear.';
   d.importance = ['2', '', '', '']; d.ratings[0] = ['3', '1', ''];
   assert.ok(!T.validateDecision(d).some(w => /without saying why/.test(w)));
+});
+
+t('decision validation rejects impossible dates in date, deadline and review date', () => {
+  const d = T.emptyDecision();
+  d.question = 'Which flat?'; d.importance = ['2', '', '', '']; d.ratings[0] = ['3', '1', ''];
+  d.date = '2026-99-99'; d.deadline = '2026-02-31'; d.reviewDate = '2026-02-30';
+  const warnings = T.validateDecision(d);
+  assert.ok(warnings.some(w => /^The date should be a real date/.test(w)));
+  assert.ok(warnings.some(w => /^The deadline should be a real date/.test(w)));
+  assert.ok(warnings.some(w => /^The review date should be a real date/.test(w)));
+  d.date = '2026-12-01'; d.deadline = '2027-01-31'; d.reviewDate = '2024-02-29';
+  assert.ok(!T.validateDecision(d).some(w => /real date/.test(w)));
 });
 
 t('decision result frames totals as support, never a verdict', () => {

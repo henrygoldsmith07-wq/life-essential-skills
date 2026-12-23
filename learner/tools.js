@@ -35,6 +35,16 @@
     return Number(s);
   }
 
+  // A real calendar date in YYYY-MM-DD form: the UTC round-trip rejects
+  // impossible dates such as 2026-02-31 or 2026-13-45 while keeping leap days.
+  function isRealDate(raw) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(raw).trim());
+    if (!m) return false;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const date = new Date(Date.UTC(y, mo - 1, d));
+    return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
+  }
+
   const INCOME_LABELS = ['Take-home income', 'Other reliable income'];
   const OUTGOING_LABELS = ['Housing', 'Utilities', 'Food', 'Transport', 'Health and care costs', 'Debt payments', 'Other essentials', 'Flexible spending', 'Emergency savings', 'Other planned savings'];
 
@@ -150,7 +160,7 @@
     if (!String(r.practised).trim() && !String(r.independent).trim()) warnings.push('Note at least what you practised — the review is for you, not for the record.');
     const filled = (r.priorities || []).filter(p => String(p.action).trim());
     if (!filled.length) warnings.push('Name one smallest next action — a plan without an action is a wish.');
-    if (String(r.reviewDate).trim() && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.reviewDate).trim())) warnings.push('The review date should be a real date (YYYY-MM-DD).');
+    if (String(r.reviewDate).trim() && !isRealDate(r.reviewDate)) warnings.push('The review date should be a real date (YYYY-MM-DD).');
     return warnings;
   }
 
@@ -285,7 +295,9 @@
     if (!t.rated) warnings.push('Set an importance and a rating to see the comparison — it stays empty until then.');
     else if (t.rated < t.cells) warnings.push('Some importance or rating boxes are still empty — the comparison only covers what you rated.');
     if (String(d.choice).trim() && !String(d.reason).trim()) warnings.push('You picked an option without saying why — the reason is what the later review learns from.');
-    if (String(d.reviewDate).trim() && !/^\d{4}-\d{2}-\d{2}$/.test(String(d.reviewDate).trim())) warnings.push('The review date should be a real date (YYYY-MM-DD).');
+    if (String(d.date).trim() && !isRealDate(d.date)) warnings.push('The date should be a real date (YYYY-MM-DD).');
+    if (String(d.deadline).trim() && !isRealDate(d.deadline)) warnings.push('The deadline should be a real date (YYYY-MM-DD).');
+    if (String(d.reviewDate).trim() && !isRealDate(d.reviewDate)) warnings.push('The review date should be a real date (YYYY-MM-DD).');
     return warnings;
   }
 
