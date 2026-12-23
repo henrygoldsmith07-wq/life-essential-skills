@@ -234,6 +234,24 @@ function select(items, max, generalSources = new Set(), { maxShare = 0.3 } = {})
 
 // ---- HTTP ------------------------------------------------------------------
 
+// RFC 9110 Retry-After is either delay-seconds or an HTTP-date. Clamp the
+// wait so a huge or far-future header cannot stall the digest run.
+const MAX_RETRY_AFTER_MS = 60000;
+function retryAfterMs(value, now = Date.now()) {
+  if (value == null) return 0;
+  const s = String(value).trim();
+  if (!s) return 0;
+  let ms = 0;
+  if (/^\d+$/.test(s)) ms = Number(s) * 1000;
+  else {
+    const at = Date.parse(s);
+    if (Number.isNaN(at)) return 0;
+    ms = at - now;
+  }
+  if (!Number.isFinite(ms) || ms <= 0) return 0;
+  return Math.min(ms, MAX_RETRY_AFTER_MS);
+}
+
 async function fetchText(url, { timeoutMs = 25000, headers = {}, retries = 1 } = {}) {
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -242,14 +260,14 @@ async function fetchText(url, { timeoutMs = 25000, headers = {}, retries = 1 } =
       if (res.status === 429 || res.status >= 500) {
         // A 429 carries the wait the server wants; ignoring it can burn the
         // single retry before the window closes and lose a whole source.
-        const retryAfter = Number(res.headers.get('retry-after')) || 0;
+        const retryAfter = retryAfterMs(res.headers.get('retry-after'));
         throw Object.assign(new Error(`HTTP ${res.status}`), { retryable: true, retryAfter });
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } catch (e) {
       lastErr = e;
-      if (attempt < retries && (e.retryable || e.name === 'TimeoutError')) await sleep(Math.max(2000 * (attempt + 1), (e.retryAfter || 0) * 1000));
+      if (attempt < retries && (e.retryable || e.name === 'TimeoutError')) await sleep(Math.max(2000 * (attempt + 1), e.retryAfter || 0));
       else break;
     }
   }
@@ -265,5 +283,5 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 module.exports = {
   USER_AGENT, decodeEntities, cleanText, blocks, first, attrs, isoDate, daysAgo, normTitle, normDoi, safeUrl,
-  makeItem, dedupe, dedupeKey, score, select, fetchText, fetchJson, sleep, TOPICS,
+  makeItem, dedupe, dedupeKey, score, select, retryAfterMs, MAX_RETRY_AFTER_MS, fetchText, fetchJson, sleep, TOPICS,
 };

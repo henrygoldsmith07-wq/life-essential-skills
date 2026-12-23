@@ -317,6 +317,28 @@ test('fetchText waits for Retry-After before its 429 retry', async () => {
   assert.ok(times[1] - times[0] >= 2800, `retry waited ${times[1] - times[0]}ms, shorter than Retry-After`);
 });
 
+test('Retry-After accepts an HTTP-date and caps long waits', async () => {
+  const now = Date.UTC(2026, 11, 23, 12, 0, 0);
+  assert.strictEqual(lib.retryAfterMs('3'), 3000);
+  assert.strictEqual(lib.retryAfterMs('0'), 0);
+  assert.strictEqual(lib.retryAfterMs('nonsense'), 0);
+  assert.strictEqual(lib.retryAfterMs(new Date(now + 5000).toUTCString(), now), 5000);
+  assert.strictEqual(lib.retryAfterMs(new Date(now - 5000).toUTCString(), now), 0);
+  assert.strictEqual(lib.retryAfterMs('86400'), 60000, 'an oversized delay is capped');
+  assert.strictEqual(lib.retryAfterMs(new Date(now + 86400000).toUTCString(), now), 60000, 'a far-future date is capped');
+  const times = [];
+  await withFetch(async () => {
+    times.push(Date.now());
+    return times.length === 1
+      ? new Response('slow down', { status: 429, headers: { 'Retry-After': new Date(Date.now() + 4500).toUTCString() } })
+      : new Response('ok', { status: 200 });
+  }, async () => {
+    assert.strictEqual(await lib.fetchText('https://example.test/feed', { retries: 1, timeoutMs: 5000 }), 'ok');
+  });
+  assert.strictEqual(times.length, 2);
+  assert.ok(times[1] - times[0] >= 3000, `HTTP-date retry waited ${times[1] - times[0]}ms, shorter than the date`);
+});
+
 test('providers: only those with a key run, limits come from defaults or env', () => {
   assert.deepStrictEqual(sum.configure({}).map((p) => p.id), []);
   const ps = sum.configure({ GROQ_API_KEY: 'g', NVIDIA_API_KEY: 'n', NVIDIA_CONCURRENCY: '32', GROQ_RPM: '12', GROQ_MODEL: 'qwen/x' });
