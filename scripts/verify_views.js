@@ -235,6 +235,8 @@ ok('budget form escapes hostile labels (no raw script tag)',
   (() => { const b = PT.emptyBudget(); b.irregularLabel = '<script>x</script>'; return !/<script/.test(PT.budgetForm(b)); })());
 ok('budget overspend warns in plain words',
   (() => { const b = PT.emptyBudget(); b.income[0].amount = '200'; b.outgoings[0].amount = '500'; return PT.budgetResult(b).includes('exceed income'); })());
+ok('budget warns about a negative opening balance without a null day',
+  (() => { const b = PT.emptyBudget(); b.opening = '-50'; b.income[0] = { label: 'Pay', amount: '100', day: '1' }; const html = PT.budgetResult(b); return html.includes('opening balance is already below zero') && !html.includes('day null'); })());
 ok('review form renders priorities and validates empty',
   PT.reviewForm(PT.emptyReview()).includes('Priority 1 action') && PT.validateReview(PT.emptyReview()).length > 0);
 ok('tool storage keys isolate profiles', PT.storageKey('a') !== PT.storageKey('b'));

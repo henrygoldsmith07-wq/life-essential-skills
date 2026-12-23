@@ -64,6 +64,48 @@ t('timing check returns null with no dated rows', () => {
   assert.strictEqual(T.timingCheck('100', b.income, b.outgoings), null);
 });
 
+t('negative opening balance warns about the opening, not a null day', () => {
+  const b = T.emptyBudget();
+  b.opening = '-50';
+  b.income[0] = { label: 'Pay', amount: '100', day: '1' };
+  const timing = T.timingCheck(b.opening, b.income, b.outgoings);
+  assert.strictEqual(timing.lowest, -50);
+  assert.strictEqual(timing.lowestDay, null);
+  assert.strictEqual(timing.belowZero, true);
+  const warnings = T.validateBudget(b);
+  assert.ok(warnings.some(w => /opening balance is already below zero/.test(w)));
+  assert.ok(!warnings.some(w => /day null/.test(w)));
+  const html = T.budgetResult(b);
+  assert.ok(html.includes('opening balance is already below zero'));
+  assert.ok(!html.includes('day null'));
+});
+
+t('negative opening balance still warns with no dated rows', () => {
+  const b = T.emptyBudget();
+  b.opening = '-25';
+  assert.ok(T.validateBudget(b).some(w => /opening balance is already below zero/.test(w)));
+});
+
+t('non-numeric opening balance warns instead of silently skipping timing', () => {
+  const b = T.emptyBudget();
+  b.opening = 'abc';
+  assert.ok(T.validateBudget(b).some(w => /opening balance is not a number/.test(w)));
+});
+
+t('a low point during the month still warns with its day', () => {
+  const b = T.emptyBudget();
+  b.opening = '-20';
+  b.outgoings[0] = { label: 'Bill', amount: '30', day: '3' };
+  b.income[0] = { label: 'Pay', amount: '100', day: '5' };
+  const warnings = T.validateBudget(b);
+  assert.ok(warnings.some(w => /falls below zero around day 3/.test(w)));
+});
+
+t('money formats negatives with the sign before the currency', () => {
+  assert.strictEqual(T.money(-50), '-£50.00');
+  assert.strictEqual(T.money(1200.5), '£1,200.50');
+});
+
 t('overspending warns in plain words', () => {
   const b = T.emptyBudget();
   b.income[0].amount = '500';
