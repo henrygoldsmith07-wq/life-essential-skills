@@ -107,6 +107,14 @@ const fire = (type, event) => {
   // A shell edit without a CACHE bump leaves returning visitors on the old
   // code, because the worker serves precached responses before the network.
   // Hash the exact precache set and require the recorded hash to match.
+  // Text is hashed with CRLF normalised to LF so a Windows checkout and a
+  // Linux checkout agree; binary files are hashed raw.
+  const canonical = (buf) => {
+    if (buf.includes(0)) return buf;
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return buf; }
+    return Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8');
+  };
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const declared = (swSrc.match(/SHELL_HASH:\s*([a-f0-9]+)/) || [])[1];
   const precacheList = (swSrc.split('const PRECACHE = [')[1] || '').split('];')[0];
@@ -115,7 +123,8 @@ const fire = (type, event) => {
   for (const u of [...urls].sort()) {
     let file = path.join(ROOT, u);
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    hash.update(u + '\0' + (fs.existsSync(file) ? fs.readFileSync(file) : 'MISSING'));
+    hash.update(u + '\0');
+    hash.update(fs.existsSync(file) ? canonical(fs.readFileSync(file)) : 'MISSING');
   }
   const currentHash = hash.digest('hex').slice(0, 16);
   check('service-worker shell hash matches the committed files (bump CACHE on change)',
