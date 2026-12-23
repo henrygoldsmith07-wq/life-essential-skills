@@ -12,7 +12,7 @@
 // or no-credit error retires that provider; the others carry on.
 'use strict';
 
-const { USER_AGENT, sleep, cleanText } = require('./lib');
+const { USER_AGENT, sleep, cleanText, retryAfterMs } = require('./lib');
 
 const CATEGORIES = ['health', 'mind', 'learning', 'thinking', 'money', 'work', 'relationships', 'digital', 'safety', 'environment', 'world'];
 const EVIDENCE = ['systematic review', 'randomised trial', 'observational study', 'lab or animal study', 'modelling', 'qualitative study', 'theory or commentary', 'news report', 'other'];
@@ -210,7 +210,7 @@ async function api(prov, path, body, { timeoutMs = 120000 } = {}) {
   if (!res.ok || json.error) {
     const err = new Error(`${prov.label} ${res.status}: ${typeof errMsg === 'string' ? errMsg.slice(0, 200) : 'error'}`);
     err.status = res.ok ? Number(json.error && json.error.code) || 502 : res.status;
-    err.retryAfter = Number(res.headers.get('retry-after')) || 0;
+    err.retryAfter = retryAfterMs(res.headers.get('retry-after'));
     throw err;
   }
   return json;
@@ -301,7 +301,7 @@ async function runOn(prov, paper, ctx) {
         if (e.status === 400) break; // this paper refused: next model
         if (e.status === 429 && waits < 5) {
           waits++;
-          await sleep(e.retryAfter ? e.retryAfter * 1000 : ctx.backoffMs * waits);
+          await sleep(e.retryAfter || ctx.backoffMs * waits);
           continue;
         }
         attempts++;
