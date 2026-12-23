@@ -20,7 +20,7 @@
   const PAGE = { cards: 24, papers: 100 };
   const SAVED_KEY = 'les-research-saved';
   const VIEWS = ['skills', 'facts', 'headlines', 'quiz', 'saved', 'papers'];
-  const state = { view: 'skills', topic: '', feed: null, papers: null, archive: {}, dayItems: null, shown: 0, saved: loadSaved(), quiz: null, loadError: false, pendingSrc: '' };
+  const state = { view: 'skills', topic: '', feed: null, papers: null, archive: {}, dayItems: null, shown: 0, saved: loadSaved(), quiz: null, feedError: false, loadError: false, pendingSrc: '' };
   const $ = (id) => document.getElementById(id);
 
   function h(tag, attrs, ...children) {
@@ -256,7 +256,7 @@
     const feed = state.feed;
     // A failed fetch is not the same as a digest that never ran. Say so and
     // give the reader a way to retry instead of blaming the publisher.
-    if (state.loadError) return h('div', { class: 'empty' }, h('strong', null, 'Today’s digest could not be loaded. '),
+    if (state.feedError || state.loadError) return h('div', { class: 'empty' }, h('strong', null, 'Today’s digest could not be loaded. '),
       'Check your connection and ', h('button', { type: 'button', class: 'link-button', onclick: () => location.reload() }, 'try again'), '.');
     if (state.view === 'quiz' && state.feed && (state.feed.items || []).length) return h('div', { class: 'empty' }, 'No quiz questions match. Try another topic or clear the search.');
     if (state.view === 'saved' && !state.saved.length) return h('div', { class: 'empty' }, h('strong', null, 'Nothing saved yet. '), 'Use ☆ Save on any card to keep it here. Saved items stay in this browser only.');
@@ -395,7 +395,7 @@
     // Show which provider did how many summaries; the exact model stays on
     // each card's "Summarised by" line for anyone who wants the detail.
     const by = Object.values(s.providers || {}).filter((p) => p.summaries).map((p) => `${p.label} ${p.summaries}`);
-    $('meta').textContent = state.loadError
+    $('meta').textContent = state.feedError || state.loadError
       ? 'Today’s digest could not be loaded. Check your connection and try again.'
       : feed.generated_at
         ? `Updated ${new Date(feed.generated_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}${s.parallel_agents ? ` · ${s.model_calls} model calls, up to ${s.parallel_agents} agents at once` : ''}${by.length ? ` · ${by.join(', ')}` : ''}`
@@ -410,6 +410,7 @@
 
   async function loadDay(date) {
     state.dayItems = null;
+    state.loadError = false;
     if (date) {
       const inFeed = (state.feed.items || []).filter((i) => i.digest_date === date);
       if (inFeed.length) state.dayItems = inFeed;
@@ -419,16 +420,17 @@
           state.dayItems = state.archive[date].items || [];
         } catch { state.loadError = true; state.dayItems = []; }
       }
-    } else state.loadError = false;
+    }
     refreshSources();
     render(true);
   }
 
   async function setView(view) {
     state.view = VIEWS.includes(view) ? view : 'skills';
+    state.loadError = false;
     if (state.view === 'papers' && !state.papers) {
       skeleton();
-      try { state.papers = await getJson('data/papers.json'); } catch { state.papers = { items: [] }; state.loadError = true; }
+      try { state.papers = await getJson('data/papers.json'); } catch { state.papers = null; state.loadError = true; }
     }
     refreshSources();
     syncHash();
@@ -467,7 +469,7 @@
     const sharedDay = p.get('day');
     state.pendingSrc = p.get('src') || '';
     skeleton();
-    try { state.feed = await getJson('data/feed.json'); state.loadError = false; } catch { state.feed = { items: [] }; state.loadError = true; }
+    try { state.feed = await getJson('data/feed.json'); state.feedError = false; } catch { state.feed = { items: [] }; state.feedError = true; }
     const feed = state.feed;
     renderStats(feed);
     let days = [...new Set((feed.items || []).map((i) => i.digest_date).filter(Boolean))];
