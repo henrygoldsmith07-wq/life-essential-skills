@@ -62,32 +62,38 @@ class El extends StubNode {
   descendants() { return this.children.flatMap((c) => c instanceof El ? [c, ...c.descendants()] : []); }
   focus() {}
 }
-const byId = {};
-const el = (id, tag = 'div') => (byId[id] = new El(tag));
-for (const id of ['results', 'meta', 'picks', 'picks-list', 'topics', 'count', 'more', 'f-confidence', 'f-day', 'f-source', 'f-search', 'toast', 'stats', 'source-list', 'reset', 'more-filters']) el(id);
-byId['f-confidence'].options = [new El('option')];
-byId['f-day'].options = [new El('option')];
-byId['f-source'].options = [new El('option')];
-for (let i = 0; i < 3; i++) byId['stats'].append(new El('dd'));
-byId['more-filters'].append(new El('summary'));
-const tabs = ['skills', 'facts', 'headlines', 'quiz', 'saved', 'papers'].map((view) => {
-  const b = new El('button');
-  b.dataset.view = view;
-  return b;
-});
-const counts = ['skills', 'facts', 'headlines', 'quiz', 'saved'].map((name) => {
-  const s = new El('span');
-  s.dataset.count = name;
-  return s;
-});
-const docListeners = {};
-const document = {
-  getElementById: (id) => byId[id] || null,
-  createElement: (tag) => new El(tag),
-  querySelectorAll: (sel) => sel === '.tabs button' ? tabs : sel === '[data-count]' ? counts : [],
-  addEventListener: (t, fn) => { (docListeners[t] = docListeners[t] || []).push(fn); },
-  activeElement: { tagName: 'BODY' },
-};
+function makeDom() {
+  const byId = {};
+  const el = (id, tag = 'div') => (byId[id] = new El(tag));
+  for (const id of ['results', 'meta', 'picks', 'picks-list', 'topics', 'count', 'more', 'f-confidence', 'f-day', 'f-source', 'f-search', 'toast', 'stats', 'source-list', 'reset', 'more-filters']) el(id);
+  byId['f-confidence'].options = [new El('option')];
+  byId['f-day'].options = [new El('option')];
+  byId['f-source'].options = [new El('option')];
+  for (let i = 0; i < 3; i++) byId['stats'].append(new El('dd'));
+  byId['more-filters'].append(new El('summary'));
+  const tabs = ['skills', 'facts', 'headlines', 'quiz', 'saved', 'papers'].map((view) => {
+    const b = new El('button');
+    b.dataset.view = view;
+    return b;
+  });
+  const counts = ['skills', 'facts', 'headlines', 'quiz', 'saved'].map((name) => {
+    const s = new El('span');
+    s.dataset.count = name;
+    return s;
+  });
+  const listeners = {};
+  const document = {
+    getElementById: (id) => byId[id] || null,
+    createElement: (tag) => new El(tag),
+    querySelectorAll: (sel) => sel === '.tabs button' ? tabs : sel === '[data-count]' ? counts : [],
+    addEventListener: (t, fn) => { (listeners[t] = listeners[t] || []).push(fn); },
+    activeElement: { tagName: 'BODY' },
+  };
+  return { byId, tabs, counts, document, listeners };
+}
+const mainDom = makeDom();
+const { byId, tabs, counts, document } = mainDom;
+const docListeners = mainDom.listeners;
 
 const FEED = read('research/data/feed.json');
 const PAPERS = read('research/data/papers.json');
@@ -209,6 +215,33 @@ const textOf = (id) => byId[id].textContent;
   await flush();
   ok('a failed fetch is not reported as a digest that never ran', /could not be loaded/.test(textOf('results')) && /could not be loaded/.test(textOf('meta')));
   ok('a retry action is offered', byId.results.descendants().some((c) => c.tagName === 'BUTTON' && /try again/.test(c.textContent)));
+
+  // A failed archive-day fetch must not leave a stale error that later hides
+  // the real empty state (for example, a filter with no matches).
+  const dayDom = makeDom();
+  const daySandbox = {
+    ...sandbox,
+    document: dayDom.document,
+    location: { hash: '', pathname: '/research/', search: '', protocol: 'http:' },
+    history: { replaceState: () => {} },
+  };
+  vm.createContext(daySandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'research/research.js'), 'utf8'), daySandbox, { filename: 'research.js' });
+  (dayDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+  await flush();
+  dayDom.byId['f-day'].value = '2020-01-01';
+  dayDom.byId['f-day'].fire('change');
+  await flush();
+  ok('a failed archive day explains the load error', /could not be loaded/.test(dayDom.byId.results.textContent), dayDom.byId.results.textContent.slice(0, 70));
+  const feedDay = (FEED.items || []).find((i) => i.digest_date && i.ai).digest_date;
+  dayDom.byId['f-day'].value = feedDay;
+  dayDom.byId['f-day'].fire('change');
+  await flush();
+  dayDom.byId['f-search'].value = 'zzzz-no-match-zzzz';
+  dayDom.byId['f-search'].fire('input');
+  await flush(220);
+  const emptyText = dayDom.byId.results.textContent;
+  ok('a later empty filter shows the empty state, not a stale load error', /Nothing matches/.test(emptyText) && !/could not be loaded/.test(emptyText), emptyText.slice(0, 90));
 
   console.log(fail ? `FAIL ${fail} Discover UI contract(s)` : 'PASS Discover UI executes against real data');
   process.exit(fail ? 1 : 0);
