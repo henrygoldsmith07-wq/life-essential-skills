@@ -76,7 +76,8 @@
 
   // Cash-flow timing: walk dated flows in day order from the opening balance
   // and report the lowest point. Rows without a day are ignored; with no
-  // dated rows there is nothing to check (returns null).
+  // dated rows there is nothing to check (returns null). lowestDay stays null
+  // when the opening balance itself is the lowest point.
   function timingCheck(openingRaw, incomeRows, outgoingRows) {
     const opening = parseAmount(openingRaw);
     if (!Number.isFinite(opening)) return null;
@@ -113,14 +114,18 @@
     const t = budgetTotals(b);
     if (t.income <= 0) warnings.push('No income entered yet — a budget starts from what actually arrives.');
     else if (t.unallocated < 0) warnings.push('Outgoings exceed income by ' + money(-t.unallocated) + ' — choose one spending adjustment before anything else.');
+    const opening = parseAmount(b.opening);
+    if (Number.isNaN(opening)) warnings.push('The opening balance is not a number — the timing check is skipped until it is fixed.');
+    else if (opening < 0) warnings.push('The opening balance is already below zero — a plan needs enough coming in to clear it, not just to cover the month.');
     const timing = timingCheck(b.opening, b.income, b.outgoings);
-    if (timing && timing.belowZero) warnings.push('The balance falls below zero around day ' + timing.lowestDay + ' — bill timing matters as much as the monthly total.');
+    if (timing && timing.belowZero && timing.lowestDay != null) warnings.push('The balance falls below zero around day ' + timing.lowestDay + ' — bill timing matters as much as the monthly total.');
     if (String(b.irregularExpected).trim() && !irregularAllowance(b)) warnings.push('The irregular-expense allowance needs an expected amount and whole months remaining (1–60).');
     return warnings;
   }
 
+  const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
   function money(v) {
-    return '£' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return GBP.format(Number(v));
   }
 
   function budgetMarkdown(b) {
