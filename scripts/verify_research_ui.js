@@ -31,7 +31,6 @@ class El extends StubNode {
     this.value = '';
     this.disabled = false;
     this.open = false;
-    this.options = [];
     const self = this;
     this.classList = {
       add: (...c) => c.forEach((x) => self._classes.add(x)),
@@ -49,8 +48,10 @@ class El extends StubNode {
   appendChild(it) { this.append(it); return it; }
   replaceChildren(...items) { this.children = []; this.append(...items); }
   get lastElementChild() { for (let i = this.children.length - 1; i >= 0; i--) if (this.children[i] instanceof El) return this.children[i]; return null; }
+  get options() { return this.children.filter((c) => c instanceof El && c.tagName === 'OPTION'); }
   setAttribute(k, v) {
     this.attrs[k] = String(v);
+    if (k === 'value') this.value = String(v);
     if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v);
   }
   getAttribute(k) { return this.attrs[k] == null ? null : this.attrs[k]; }
@@ -66,9 +67,7 @@ function makeDom() {
   const byId = {};
   const el = (id, tag = 'div') => (byId[id] = new El(tag));
   for (const id of ['results', 'meta', 'picks', 'picks-list', 'topics', 'count', 'more', 'f-confidence', 'f-day', 'f-source', 'f-search', 'toast', 'stats', 'source-list', 'reset', 'more-filters']) el(id);
-  byId['f-confidence'].options = [new El('option')];
-  byId['f-day'].options = [new El('option')];
-  byId['f-source'].options = [new El('option')];
+  for (const id of ['f-confidence', 'f-day', 'f-source']) byId[id].append(new El('option'));
   for (let i = 0; i < 3; i++) byId['stats'].append(new El('dd'));
   byId['more-filters'].append(new El('summary'));
   const tabs = ['skills', 'facts', 'headlines', 'quiz', 'saved', 'papers'].map((view) => {
@@ -251,6 +250,58 @@ const textOf = (id) => byId[id].textContent;
   await flush(220);
   const emptyText = dayDom.byId.results.textContent;
   ok('a later empty filter shows the empty state, not a stale load error', /Nothing matches/.test(emptyText) && !/could not be loaded/.test(emptyText), emptyText.slice(0, 90));
+
+  // A shared URL for an archive day can name a source that is not in today's
+  // feed; the source filter must survive until that day's options are built.
+  const feedSources = new Set((FEED.items || []).map((i) => i.source_name));
+  let sharedDay = '';
+  let sharedSrc = '';
+  let sharedExpected = 0;
+  for (const d of (ARCHIVE.days || []).map((x) => x.date)) {
+    if ((FEED.items || []).some((i) => i.digest_date === d)) continue;
+    let day;
+    try { day = read(`research/data/archive/${d}.json`); } catch { continue; }
+    const src = (day.items || []).map((i) => i.source_name).find((s) => s && !feedSources.has(s));
+    if (src) {
+      sharedDay = d;
+      sharedSrc = src;
+      sharedExpected = (day.items || []).filter((i) => i && i.ai && i.ai.life_skill && i.source_name === src).length;
+      break;
+    }
+  }
+  const shareDom = makeDom();
+  const shareHash = [];
+  const shareSandbox = {
+    ...sandbox,
+    document: shareDom.document,
+    location: { hash: `#day=${encodeURIComponent(sharedDay)}&src=${encodeURIComponent(sharedSrc)}`, pathname: '/research/', search: '', protocol: 'http:' },
+    history: { replaceState: (_a, _b, url) => { shareHash.push(String(url)); } },
+  };
+  vm.createContext(shareSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'research/research.js'), 'utf8'), shareSandbox, { filename: 'research.js' });
+  (shareDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+  await flush();
+  const sharedParams = new URLSearchParams((shareHash[shareHash.length - 1] || '').replace(/^#/, ''));
+  ok('a shared archive-day source filter is applied', shareDom.byId['f-day'].value === sharedDay && shareDom.byId['f-source'].value === sharedSrc, `${shareDom.byId['f-day'].value} / ${shareDom.byId['f-source'].value}`);
+  ok('a shared archive-day source filter stays in the URL', sharedParams.get('src') === sharedSrc, shareHash[shareHash.length - 1]);
+  const sharedCount = `Showing ${Math.min(24, sharedExpected)} of ${sharedExpected}`;
+  ok('a shared archive-day source filter narrows the results', shareDom.byId.count.textContent === sharedCount, `${shareDom.byId.count.textContent} vs ${sharedCount}`);
+
+  // An inapplicable shared source is dropped once the initial load settles.
+  const badDom = makeDom();
+  const badHash = [];
+  const badSandbox = {
+    ...sandbox,
+    document: badDom.document,
+    location: { hash: '#src=NoSuchSource', pathname: '/research/', search: '', protocol: 'http:' },
+    history: { replaceState: (_a, _b, url) => { badHash.push(String(url)); } },
+  };
+  vm.createContext(badSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'research/research.js'), 'utf8'), badSandbox, { filename: 'research.js' });
+  (badDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+  await flush();
+  const badParams = new URLSearchParams((badHash[badHash.length - 1] || '').replace(/^#/, ''));
+  ok('an inapplicable shared source is dropped from the URL', badDom.byId['f-source'].value === '' && badParams.get('src') === null, badHash[badHash.length - 1]);
 
   console.log(fail ? `FAIL ${fail} Discover UI contract(s)` : 'PASS Discover UI executes against real data');
   process.exit(fail ? 1 : 0);

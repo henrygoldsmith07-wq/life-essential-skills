@@ -367,8 +367,10 @@
     const pool = state.view === 'papers' ? (state.papers && state.papers.items) || [] : baseItems();
     fillSelect($('f-source'), [...new Set(pool.map((i) => i.source_name))].sort());
     // A shared URL can name a source before its options have been built.
-    if (state.pendingSrc && [...$('f-source').options].some((o) => o.value === state.pendingSrc)) $('f-source').value = state.pendingSrc;
-    state.pendingSrc = '';
+    if (state.pendingSrc && [...$('f-source').options].some((o) => o.value === state.pendingSrc)) {
+      $('f-source').value = state.pendingSrc;
+      state.pendingSrc = '';
+    }
   }
 
   function renderSourceHealth(feed) {
@@ -457,7 +459,8 @@
     if (q) p.set('q', q);
     if ($('f-day').value) p.set('day', $('f-day').value);
     if ($('f-confidence').value) p.set('conf', $('f-confidence').value);
-    if ($('f-source').value) p.set('src', $('f-source').value);
+    const src = $('f-source').value || state.pendingSrc;
+    if (src) p.set('src', src);
     const hash = p.toString();
     try { history.replaceState(null, '', hash ? `#${hash}` : location.pathname + location.search); } catch { /* file:// */ }
   }
@@ -483,6 +486,7 @@
     renderSourceHealth(feed);
     await setView(p.get('view') || 'skills');
     if ($('f-day').value) await loadDay($('f-day').value);
+    if (state.pendingSrc) { state.pendingSrc = ''; syncHash(); }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
