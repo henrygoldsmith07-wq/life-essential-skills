@@ -422,6 +422,7 @@
       }
     }
     refreshSources();
+    syncHash();
     render(true);
   }
 
@@ -486,7 +487,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     for (const b of document.querySelectorAll('.tabs button')) b.addEventListener('click', () => setView(b.dataset.view));
-    for (const id of ['f-confidence', 'f-source']) $(id).addEventListener('change', () => render(true));
+    for (const id of ['f-confidence', 'f-source']) $(id).addEventListener('change', () => { syncHash(); render(true); });
     $('f-day').addEventListener('change', (e) => loadDay(e.target.value));
     $('reset').addEventListener('click', resetFilters);
     let t;
