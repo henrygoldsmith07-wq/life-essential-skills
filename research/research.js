@@ -20,7 +20,7 @@
   const PAGE = { cards: 24, papers: 100 };
   const SAVED_KEY = 'les-research-saved';
   const VIEWS = ['skills', 'facts', 'headlines', 'quiz', 'saved', 'papers'];
-  const state = { view: 'skills', topic: '', feed: null, papers: null, archive: {}, dayItems: null, shown: 0, saved: loadSaved(), quiz: null, feedError: false, loadError: false, pendingSrc: '' };
+  const state = { view: 'skills', topic: '', feed: null, papers: null, archive: {}, dayItems: null, shown: 0, saved: loadSaved(), quiz: null, feedError: false, loadError: false, pendingSrc: '', dayToken: 0 };
   const $ = (id) => document.getElementById(id);
 
   function h(tag, attrs, ...children) {
@@ -411,6 +411,7 @@
   }
 
   async function loadDay(date) {
+    const token = ++state.dayToken;
     state.dayItems = null;
     state.loadError = false;
     if (date) {
@@ -418,9 +419,15 @@
       if (inFeed.length) state.dayItems = inFeed;
       else {
         try {
-          state.archive[date] = state.archive[date] || await getJson(`data/archive/${encodeURIComponent(date)}.json`);
-          state.dayItems = state.archive[date].items || [];
-        } catch { state.loadError = true; state.dayItems = []; }
+          const data = state.archive[date] || await getJson(`data/archive/${encodeURIComponent(date)}.json`);
+          if (token !== state.dayToken) return;
+          state.archive[date] = data;
+          state.dayItems = data.items || [];
+        } catch {
+          if (token !== state.dayToken) return;
+          state.loadError = true;
+          state.dayItems = [];
+        }
       }
     }
     refreshSources();

@@ -303,6 +303,41 @@ const textOf = (id) => byId[id].textContent;
   const badParams = new URLSearchParams((badHash[badHash.length - 1] || '').replace(/^#/, ''));
   ok('an inapplicable shared source is dropped from the URL', badDom.byId['f-source'].value === '' && badParams.get('src') === null, badHash[badHash.length - 1]);
 
+  // A slow archive-day response must not overwrite a newer day selection.
+  const raceDaySlow = '2026-11-17';
+  const raceDayFast = '2026-11-16';
+  const raceExpected = (read(`research/data/archive/${raceDayFast}.json`).items || []).filter((i) => i && i.ai && i.ai.life_skill).length;
+  const raceDom = makeDom();
+  const raceSandbox = {
+    ...sandbox,
+    document: raceDom.document,
+    location: { hash: '', pathname: '/research/', search: '', protocol: 'http:' },
+    history: { replaceState: () => {} },
+    fetch: async (url) => {
+      let data;
+      if (url === 'data/feed.json') data = FEED;
+      else if (url === 'data/papers.json') data = PAPERS;
+      else if (url === 'data/archive/index.json') data = ARCHIVE;
+      else if (url === `data/archive/${raceDaySlow}.json`) {
+        await new Promise((r) => setTimeout(r, 120));
+        data = read(`research/data/archive/${raceDaySlow}.json`);
+      } else if (url.startsWith('data/archive/')) data = read(`research/data/${url.slice(5)}`);
+      else throw new Error('unexpected fetch: ' + url);
+      return { ok: true, status: 200, json: async () => data };
+    },
+  };
+  vm.createContext(raceSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'research/research.js'), 'utf8'), raceSandbox, { filename: 'research.js' });
+  (raceDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+  await flush();
+  raceDom.byId['f-day'].value = raceDaySlow;
+  raceDom.byId['f-day'].fire('change');
+  raceDom.byId['f-day'].value = raceDayFast;
+  raceDom.byId['f-day'].fire('change');
+  await flush(220);
+  const raceCount = `Showing ${Math.min(24, raceExpected)} of ${raceExpected}`;
+  ok('a slow archive day does not overwrite a newer day selection', raceDom.byId.count.textContent === raceCount && raceDom.byId['f-day'].value === raceDayFast, `${raceDom.byId.count.textContent} vs ${raceCount}`);
+
   console.log(fail ? `FAIL ${fail} Discover UI contract(s)` : 'PASS Discover UI executes against real data');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('FAIL harness error: ' + (e && e.stack || e)); process.exit(1); });
