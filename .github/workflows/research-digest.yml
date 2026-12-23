@@ -99,8 +99,13 @@ jobs:
           git add research/data
           if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
           git commit -m "chore(research): daily digest $(date -u +%F)"
+          # GitHub's git smart-HTTP endpoint expects Basic auth with
+          # x-access-token:<token>; a bearer header gets a 401 and git falls
+          # back to an interactive prompt that fails on the runner.
+          AUTH_HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 -w0)"
+          echo "::add-mask::${AUTH_HEADER}"
           for i in 1 2 3 4; do
-            git -c http.extraHeader="AUTHORIZATION: bearer ${GITHUB_TOKEN}" pull --rebase origin "${GITHUB_REF_NAME}" && git -c http.extraHeader="AUTHORIZATION: bearer ${GITHUB_TOKEN}" push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git -c http.extraHeader="${AUTH_HEADER}" pull --rebase origin "${GITHUB_REF_NAME}" && git -c http.extraHeader="${AUTH_HEADER}" push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep $((i * 5))
           done
           exit 1
