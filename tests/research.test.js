@@ -339,6 +339,19 @@ test('Retry-After accepts an HTTP-date and caps long waits', async () => {
   assert.ok(times[1] - times[0] >= 3000, `HTTP-date retry waited ${times[1] - times[0]}ms, shorter than the date`);
 });
 
+test('isoDate rejects impossible calendar dates and keeps real ones', () => {
+  assert.strictEqual(lib.isoDate('2026-02-31'), '');
+  assert.strictEqual(lib.isoDate('2026-13-45'), '');
+  assert.strictEqual(lib.isoDate('2026-02-29'), '');
+  assert.strictEqual(lib.isoDate('2026-02-31T10:00:00Z'), '');
+  assert.strictEqual(lib.isoDate('2024-02-29'), '2024-02-29');
+  assert.strictEqual(lib.isoDate('2026-10-15T17:59:59Z'), '2026-10-15');
+  assert.strictEqual(lib.isoDate(''), '');
+  assert.strictEqual(lib.isoDate('not a date'), '');
+  const item = lib.makeItem(S('x'), { title: 'T', url: 'https://x.org/a', published: '2026-02-31' });
+  assert.strictEqual(item.published, '');
+});
+
 test('providers: only those with a key run, limits come from defaults or env', () => {
   assert.deepStrictEqual(sum.configure({}).map((p) => p.id), []);
   const ps = sum.configure({ GROQ_API_KEY: 'g', NVIDIA_API_KEY: 'n', NVIDIA_CONCURRENCY: '32', GROQ_RPM: '12', GROQ_MODEL: 'qwen/x' });
