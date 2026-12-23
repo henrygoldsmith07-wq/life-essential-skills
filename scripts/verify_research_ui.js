@@ -287,6 +287,22 @@ const textOf = (id) => byId[id].textContent;
   const sharedCount = `Showing ${Math.min(24, sharedExpected)} of ${sharedExpected}`;
   ok('a shared archive-day source filter narrows the results', shareDom.byId.count.textContent === sharedCount, `${shareDom.byId.count.textContent} vs ${sharedCount}`);
 
+  // An inapplicable shared source is dropped once the initial load settles.
+  const badDom = makeDom();
+  const badHash = [];
+  const badSandbox = {
+    ...sandbox,
+    document: badDom.document,
+    location: { hash: '#src=NoSuchSource', pathname: '/research/', search: '', protocol: 'http:' },
+    history: { replaceState: (_a, _b, url) => { badHash.push(String(url)); } },
+  };
+  vm.createContext(badSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'research/research.js'), 'utf8'), badSandbox, { filename: 'research.js' });
+  (badDom.listeners.DOMContentLoaded || []).forEach((fn) => fn());
+  await flush();
+  const badParams = new URLSearchParams((badHash[badHash.length - 1] || '').replace(/^#/, ''));
+  ok('an inapplicable shared source is dropped from the URL', badDom.byId['f-source'].value === '' && badParams.get('src') === null, badHash[badHash.length - 1]);
+
   console.log(fail ? `FAIL ${fail} Discover UI contract(s)` : 'PASS Discover UI executes against real data');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('FAIL harness error: ' + (e && e.stack || e)); process.exit(1); });
