@@ -3,6 +3,7 @@ from datetime import date
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -133,6 +134,27 @@ class ExternalLinkTests(unittest.TestCase):
 
     def test_duplicate_heading_anchors(self):
         self.assertEqual(anchors('# Topic\n## Topic\n'),{'topic','topic-1'})
+
+
+class ServiceWorkerHashTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('node'), 'node is required for the service-worker check')
+    def test_shell_hash_is_line_ending_invariant_but_content_sensitive(self):
+        with tempfile.TemporaryDirectory(prefix='life-skills-pwa-') as temp:
+            root = Path(temp) / 'repo'
+            shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns('.git','node_modules','personal','private','__pycache__'))
+            files = [root / 'manifest.webmanifest', root / 'learner/favicon.svg']
+            for path in files:
+                path.write_bytes(path.read_bytes().replace(b'\r\n', b'\n'))
+            lf = subprocess.run(['node', 'scripts/verify_pwa.js'], cwd=root, capture_output=True, text=True)
+            self.assertEqual(lf.returncode, 0, lf.stdout + lf.stderr)
+            for path in files:
+                path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))
+            crlf = subprocess.run(['node', 'scripts/verify_pwa.js'], cwd=root, capture_output=True, text=True)
+            self.assertEqual(crlf.returncode, 0, crlf.stdout + crlf.stderr)
+            manifest = root / 'manifest.webmanifest'
+            manifest.write_bytes(manifest.read_bytes() + b'\n')
+            changed = subprocess.run(['node', 'scripts/verify_pwa.js'], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(changed.returncode, 0, changed.stdout + changed.stderr)
 
 
 if __name__=='__main__':

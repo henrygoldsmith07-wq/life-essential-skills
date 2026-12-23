@@ -59,6 +59,7 @@
 
 ### Fixed (found by reviewing the above)
 
+- **The service-worker shell hash failed on Linux checkouts.** `verify_pwa.js` hashed raw bytes, so `manifest.webmanifest` and `learner/favicon.svg` — not pinned to LF in `.gitattributes` — produced a different hash on a Windows checkout (CRLF) than on Linux CI (LF), turning the quality workflow red. The hash now normalises CRLF to LF for UTF-8 text (binary files stay raw), those extensions are pinned to LF, and a regression test runs the check against both LF and CRLF copies and proves a real content edit still fails it.
 - **Shell edits could leave returning visitors on old code.** Five commits changed precached files after the last service-worker cache bump; with cache-first serving, the next visit could use the previous shell. The cache is bumped and `verify_pwa.js` now hashes the exact precache set, failing if a shell file changes without the recorded hash being updated (mutation-tested).
 - **Simulation S04's final stage only reported an outcome**, contrary to the promise that every stage changes the situation. Its final reveal now introduces a changed circumstance, a tighter change-marker check rejects the old outcome-only text (mutation-tested), and learner data was regenerated. The new scenario text is authored content and should get the usual content review.
 - **README told maintainers to run a Node check with Python.** `python scripts/static_smoke.js` fails with a syntax error; the command is corrected and guarded in the check itself.
