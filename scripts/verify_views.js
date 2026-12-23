@@ -239,6 +239,15 @@ ok('budget warns about a negative opening balance without a null day',
   (() => { const b = PT.emptyBudget(); b.opening = '-50'; b.income[0] = { label: 'Pay', amount: '100', day: '1' }; const html = PT.budgetResult(b); return html.includes('opening balance is already below zero') && !html.includes('day null'); })());
 ok('review form renders priorities and validates empty',
   PT.reviewForm(PT.emptyReview()).includes('Priority 1 action') && PT.validateReview(PT.emptyReview()).length > 0);
+ok('tool date validation rejects impossible calendar dates',
+  (() => {
+    const r = PT.emptyReview(); r.practised = 'x'; r.priorities[0].action = 'y'; r.reviewDate = '2026-02-31';
+    const d = PT.emptyDecision(); d.question = 'Q?'; d.date = '2026-13-45'; d.deadline = '2026-02-31'; d.reviewDate = '2026-02-31';
+    return PT.validateReview(r).some(w => /real date/.test(w)) &&
+      PT.validateDecision(d).some(w => /^The date should be a real date/.test(w)) &&
+      PT.validateDecision(d).some(w => /^The deadline should be a real date/.test(w)) &&
+      PT.validateDecision(d).some(w => /^The review date should be a real date/.test(w));
+  })());
 ok('tool storage keys isolate profiles', PT.storageKey('a') !== PT.storageKey('b'));
 ok('decision form renders options and criteria',
   PT.decisionForm(PT.emptyDecision()).includes('Wait or test first') && PT.decisionForm(PT.emptyDecision()).includes('Risks and exit options'));
