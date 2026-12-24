@@ -352,6 +352,18 @@ test('isoDate rejects impossible calendar dates and keeps real ones', () => {
   assert.strictEqual(item.published, '');
 });
 
+test('isIsoDay accepts only real calendar days in YYYY-MM-DD form', () => {
+  assert.strictEqual(lib.isIsoDay('2026-12-23'), true);
+  assert.strictEqual(lib.isIsoDay('2024-02-29'), true);
+  assert.strictEqual(lib.isIsoDay('2026-02-29'), false);
+  assert.strictEqual(lib.isIsoDay('2026-02-31'), false);
+  assert.strictEqual(lib.isIsoDay('2026-13-45'), false);
+  assert.strictEqual(lib.isIsoDay('2026-12-23T00:00:00Z'), false);
+  assert.strictEqual(lib.isIsoDay('2026-1-5'), false);
+  assert.strictEqual(lib.isIsoDay(''), false);
+  assert.strictEqual(lib.isIsoDay(null), false);
+});
+
 test('providers: only those with a key run, limits come from defaults or env', () => {
   assert.deepStrictEqual(sum.configure({}).map((p) => p.id), []);
   const ps = sum.configure({ GROQ_API_KEY: 'g', NVIDIA_API_KEY: 'n', NVIDIA_CONCURRENCY: '32', GROQ_RPM: '12', GROQ_MODEL: 'qwen/x' });

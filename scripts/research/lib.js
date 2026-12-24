@@ -70,6 +70,8 @@ function isoDate(value) {
   return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
 }
 
+const isIsoDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && isoDate(value) === value;
+
 const daysAgo = (n, now = new Date()) => new Date(now.getTime() - n * 86400000).toISOString().slice(0, 10);
 
 // ---- Items -----------------------------------------------------------------
@@ -288,6 +290,6 @@ async function fetchJson(url, opts = {}) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 module.exports = {
-  USER_AGENT, decodeEntities, cleanText, blocks, first, attrs, isoDate, daysAgo, normTitle, normDoi, safeUrl,
+  USER_AGENT, decodeEntities, cleanText, blocks, first, attrs, isoDate, isIsoDay, daysAgo, normTitle, normDoi, safeUrl,
   makeItem, dedupe, dedupeKey, score, select, retryAfterMs, MAX_RETRY_AFTER_MS, fetchText, fetchJson, sleep, TOPICS,
 };
