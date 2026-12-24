@@ -14,7 +14,7 @@ const check = (name, cond) => {
   console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`);
 };
 const isHttp = (u) => { try { return ['http:', 'https:'].includes(new URL(u).protocol); } catch { return false; } };
-const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`));
+const isDay = require('./research/lib').isIsoDay;
 
 const feed = load('research/data/feed.json');
 const papers = load('research/data/papers.json');
