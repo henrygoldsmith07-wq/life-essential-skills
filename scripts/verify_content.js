@@ -168,7 +168,7 @@ ok('copy present: "See your full roadmap"', appSrc.includes('See your full roadm
 ok('copy present: "Common pitfalls to check"', feedbackSrc.includes('Common pitfalls to check'));
 ok('copy present: "Skills you need first"', appSrc.includes('Skills you need first'));
 ok('copy present: "Watch out for these pitfalls"', feedbackSrc.includes('Watch out for these pitfalls'));
-ok('copy present: "BEFORE YOU WRITE"', feedbackSrc.includes('BEFORE YOU WRITE'));
+ok('copy present: "Common mistakes on this task"', feedbackSrc.includes('Common mistakes on this task'));
 ok('copy present: "Download retention calendar"', appSrc.includes('Download retention calendar'));
 ok('copy present: "delayed checks are due"', appSrc.includes('delayed checks are due'));
 ok('copy present: "Start the later check"', appSrc.includes('Start the later check'));

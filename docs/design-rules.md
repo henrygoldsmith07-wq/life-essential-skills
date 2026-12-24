@@ -1,0 +1,53 @@
+# Design rules
+
+The learner dashboard, Discover page and landing page follow the ten unslop
+rules from @gkurttech's "How to unslop your UI, part 1" (Henry, 24 Dec 2026):
+
+1. No coloured left borders or accent bars on cards, rows, callouts or alerts.
+2. Delete extra text: no decorative eyebrows, subtitles that repeat a heading or
+   helper sentences that repeat a label.
+3. Never nest modals. The app uses inline expansion and `<details>`, not dialogs.
+4. Write plain copy: short, concrete words; no marketing voice or exclamation
+   marks.
+5. Critique the screen, then delete more.
+6. Badges only for exceptions. Normal states are plain text.
+7. No layout shift: reserve space for async content and match skeleton sizes to
+   the real content.
+8. Make the full row clickable: a list row is one target, not a small button on
+   the right.
+9. Study real apps for spacing, type scale, table density and empty states.
+10. Use one skeleton: one shimmer, one shape language, one reduced-motion rule.
+
+## Audit — 24 Dec 2026
+
+Before:
+
+- Coloured left borders on `.feature`, `.feedback`, `.capcard`, `.situation`,
+  `.simcard`, `.sim__trap`, `.notice--info`, Discover `.card`, `.caveat` and
+  `.notice`; coloured top bars on `.pick` and `.quiz-panel`.
+- Decorative uppercase eyebrows on every learner section, card and feedback
+  block, the Discover hero and the landing page.
+- Status chips (`.cap`) on every roadmap capability row, pathway/locality pills
+  on Today, and a bordered `.kind` pill on every paper row.
+- Practice task rows and paper rows were only clickable through a small button
+  or title link.
+- Discover picks appeared after the feed loaded, shifting the toolbar down;
+  `.skeleton-text` did not share the card skeleton's shimmer.
+
+After:
+
+- All coloured left borders and accent bars removed; neutral borders, spacing
+  and plain backgrounds carry hierarchy. `scripts/verify_styles.js` fails if a
+  `border-left` returns to a stylesheet.
+- Eyebrows removed; state labels that carry meaning (simulation eligibility,
+  part progress, AI-assisted draft) are plain sentence-case text.
+  `scripts/verify_styles.js` fails if `class="eyebrow"` returns.
+- Roadmap capability status is plain text; Today pathway/locality is a muted
+  meta line; paper kind is plain text. Exception badges remain: `Return check`,
+  `Essential`, `Preprint`.
+- Practice rows are full-row links (`<a class="row row--task" data-task>`);
+  paper rows use a stretched title link so the whole row is clickable while
+  alphaXiv stays a separate link.
+- Discover renders pick skeletons before the feed arrives and uses one shimmer
+  for cards, picks and stat text, with a single reduced-motion rule.
+- No nested modals exist; copy has no marketing words or exclamation marks.

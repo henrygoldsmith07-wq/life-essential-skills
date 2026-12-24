@@ -11,15 +11,10 @@
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const TONE_ICON = { done: '✓', pending: '◔', warn: '◑', stop: '!', know: 'i', idle: '·' };
-
-  // A single capability chip — the atomic unit of the map.
+  // A capability's status is plain text; badges are reserved for exceptions.
   function chip(c) {
     const title = c.blocked ? 'Blocked until: ' + c.blocked_titles.join(', ') : c.label;
-    return '<span class="cap cap--' + esc(c.tone) + (c.blocked ? ' cap--locked' : '') + '" title="' + esc(title) + '">' +
-      '<span class="cap__dot" aria-hidden="true">' + TONE_ICON[c.tone] + '</span>' +
-      esc(c.stage.label) +
-      '</span>';
+    return '<span class="capstatus capstatus--' + esc(c.tone) + (c.blocked ? ' capstatus--locked' : '') + '" title="' + esc(title) + '">' + esc(c.label) + '</span>';
   }
 
   function capabilityRow(c) {
@@ -29,8 +24,8 @@
     const errs = (c.error_tags || [])
       .map(t => (c.error_labels && c.error_labels[t]) || t.replace(/-/g, ' '));
     return '<li class="capcard">' +
-      '<div class="capcard__head">' + chip(c) +
-      '<h4>' + esc(c.title.replace(/ · (foundation|independent|adaptation)/, '')) + '</h4></div>' +
+      '<div class="capcard__head">' +
+      '<h4>' + esc(c.title.replace(/ · (foundation|independent|adaptation)/, '')) + '</h4>' + chip(c) + '</div>' +
       '<p class="capcard__detail">' + esc(c.detail) + '</p>' +
       (errs.length ? '<p class="capcard__work">Work on: ' + esc(errs.join(', ')) + '</p>' : '') +
       (c.blocked ? '<p class="capcard__blocked">Needs first: ' + esc(c.blocked_titles.join(', ')) + '</p>' : '') +
@@ -60,7 +55,6 @@
       '<div class="domain__body" data-body="' + esc(d.id) + '">' +
       '<p class="muted">' + d.counts.demonstrated + ' shown independently · ' + d.counts.assisted + ' with help · ' + d.counts.needs_work + ' need practice' +
       (d.blocked_count ? ' · ' + d.blocked_count + ' waiting on another skill' : '') + '</p>' +
-      '<p class="muted domain__loading">Open to see every skill in this area.</p>' +
       '<p><a href="' + esc(d.path) + '">Read the ' + esc(d.title.toLowerCase()) + ' guide</a></p>' +
       '</div></details>';
   }
@@ -82,7 +76,6 @@
   function nextPanel(n) {
     if (!n || n.kind === 'error') return '';
     return '<section class="card next" aria-labelledby="next-heading">' +
-      '<p class="eyebrow">YOUR NEXT STEP</p>' +
       '<h2 id="next-heading">' + esc(n.heading) + '</h2>' +
       '<p>' + esc(n.why) + '</p>' +
       (n.title ? '<h3>' + esc(n.title) + '</h3>' +
@@ -113,7 +106,6 @@
     const earned = rm.milestones.filter(m => m.earned);
     const rest = rm.milestones.filter(m => !m.earned);
     return '<section class="card" aria-labelledby="ms-heading">' +
-      '<p class="eyebrow">WHAT YOU CAN NOW DO</p>' +
       '<h2 id="ms-heading">Milestones</h2>' +
       '<p>' + earned.length + ' of ' + rm.total_milestones + ' earned. Each one is backed by your own demonstration, not a score.</p>' +
       (earned.length ? '<ul class="mslist">' + earned.map(milestoneRow).join('') + '</ul>' :
@@ -135,7 +127,7 @@
     return '<div class="legend">' +
       ['done|Shown independently', 'pending|Done, later check scheduled', 'warn|Done with help', 'stop|Needs practice', 'know|Understood (knowledge only)'].map(x => {
         const [tone, label] = x.split('|');
-        return '<span class="legend__item"><span class="cap cap--' + tone + '"><span class="cap__dot" aria-hidden="true">' + TONE_ICON[tone] + '</span>' + label.split(' ')[0] + '</span> ' + esc(label) + '</span>';
+        return '<span class="legend__item"><span class="legend__dot legend__dot--' + tone + '" aria-hidden="true"></span>' + esc(label) + '</span>';
       }).join('') +
       '</div>';
   }
@@ -143,7 +135,6 @@
   function materialWarningsPanel(rm) {
     if (!rm.material_warnings || !rm.material_warnings.length) return '';
     return '<section class="card ms ms--warn" aria-labelledby="mat-heading">' +
-      '<p class="eyebrow">MATERIAL LIMIT</p>' +
       '<h2 id="mat-heading">Watch your fresh cases</h2>' +
       '<p>Some skill areas have only a few unseen cases left before you will need new material prepared by an assessor.</p>' +
       rm.material_warnings.map(w =>
@@ -164,7 +155,7 @@
       '</div>' +
       materialWarningsPanel(rm) +
       nextPanel(rm.next) +
-      '<section aria-labelledby="map-heading"><p class="eyebrow">YOUR CAPABILITY MAP</p><h2 id="map-heading">What you can already do</h2>' +
+      '<section aria-labelledby="map-heading"><h2 id="map-heading">What you can already do</h2>' +
       '<p class="intro">Each area shows what you have shown independently, what you have done with help, and what still needs practice. Open an area to see every skill.</p>' +
       '<div class="domains">' + shown.map(domainCard).join('') + '</div>' +
       '</section>' +

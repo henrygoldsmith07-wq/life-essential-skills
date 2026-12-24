@@ -76,9 +76,9 @@ ok('situation renders', OV.situation(g).includes(g.situation.slice(0, 20)));
 const sim = D.simulations.simulations[0];
 const capItem = D.bank.items.find(i => i.id === sim.capstone);
 const simIntro = SV.intro(sim, capItem);
-ok('sim intro renders', simIntro.includes('LIFE-TRANSITION SIMULATION') && simIntro.includes(sim.title));
+ok('sim intro renders', simIntro.includes(sim.title) && simIntro.includes(sim.promise));
 ok('sim intro has begin button', simIntro.includes('sim-begin'));
-ok('sim stage renders', SV.stage(sim, 0).includes('PART 1 OF 3'));
+ok('sim stage renders', SV.stage(sim, 0).includes('Part 1 of 3'));
 ok('sim all stages render', sim.stages.every((s, n) => SV.stage(sim, n).length > 100));
 ok('sim writeUp renders', SV.writeUp(sim, capItem, '<p>materials</p>').includes('textarea'));
 
@@ -110,7 +110,7 @@ ok('preemptive guidance handles null input', FV.preemptiveGuidance(null) === '')
 // 6. Profile view
 const prof = R.profile(ex, D, TODAY);
 const profHtml = PV.render(prof, 'UK');
-ok('profile renders', profHtml.includes('MY INDEPENDENCE PROFILE'));
+ok('profile renders', profHtml.includes('id="profile-title"') && profHtml.includes(prof.pathway));
 ok('profile has disclaimer', profHtml.includes('not a qualification'));
 ok('profile hides raw error ids', !profHtml.includes('assumes-missing-information'));
 // A brand-new learner must not be told every milestone is under way.
@@ -151,7 +151,7 @@ const evil = AI.sanitiseAdapter({ draft_explanation: async () => ({ content: 'e'
 ok('AI: grade is stripped from adapter', evil.grade === undefined && typeof evil.draft_explanation === 'function');
 ok('AI: helpIfAIUsed forces help', AI.helpIfAIUsed({ help_used: false }, true).help_used === true);
 // 8. AI drafts are rendered through the feedback view (escaped, labelled, help).
-ok('AI draft renders and is labelled', FV.draft('<b>hi</b>', []).includes('AI-ASSISTED DRAFT'));
+ok('AI draft renders and is labelled', FV.draft('<b>hi</b>', []).includes('AI-assisted draft'));
 ok('AI draft escapes content (no raw script tag)', !/<script/.test(FV.draft('<script>x</script>', ['w'])));
 
 // 9. Pending observed checks surface on the roadmap card, not just in data.

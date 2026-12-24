@@ -9,21 +9,21 @@
 .muted{color:var(--muted)}
 h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 
-/* --- Capability chips -------------------------------------------------- */
-.cap{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 6px;border-radius:999px;font-size:.74rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;border:1px solid}
-.cap__dot{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:.7rem;line-height:1;color:#fff;background:var(--muted);flex:none}
-.cap--done{border-color:#8fbfab;background:#e4f1e9;color:#1c4b3a}
-.cap--done .cap__dot{background:var(--green)}
-.cap--pending{border-color:#c9b98a;background:#f6efd9;color:#6b4d15}
-.cap--pending .cap__dot{background:#806020}
-.cap--warn{border-color:#d9b28a;background:#f8ead9;color:#7c4a12}
-.cap--warn .cap__dot{background:#a2671f}
-.cap--stop{border-color:#dda79e;background:#f9e6e2;color:#7d2b21}
-.cap--stop .cap__dot{background:var(--red)}
-.cap--know{border-color:#a8b8c4;background:#e9eff3;color:#2b4453}
-.cap--know .cap__dot{background:#41637a}
-.cap--idle{border-color:var(--line);background:#f4f3ee;color:var(--muted)}
-.cap--locked{opacity:.62;border-style:dashed}
+/* --- Capability status ------------------------------------------------- */
+.capstatus{font-size:.8rem;font-weight:650;color:var(--muted)}
+.capstatus--done{color:#1c4b3a}
+.capstatus--pending{color:#6b4d15}
+.capstatus--warn{color:#7c4a12}
+.capstatus--stop{color:#7d2b21}
+.capstatus--know{color:#2b4453}
+.capstatus--idle{color:var(--muted)}
+.capstatus--locked{opacity:.62}
+.legend__dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.legend__dot--done{background:var(--green)}
+.legend__dot--pending{background:#806020}
+.legend__dot--warn{background:#a2671f}
+.legend__dot--stop{background:var(--red)}
+.legend__dot--know{background:#41637a}
 
 /* --- Roadmap ----------------------------------------------------------- */
 .roadmap-intro{margin-bottom:26px}
@@ -52,11 +52,8 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
    remaining step before the domain reads complete, so it must be visible
    on the collapsed card as well as inside the expanded body. */
 .domain__pending{margin:0 20px 12px;padding:8px 12px;font-size:.85rem;color:#6b4d15;background:#f6efd9;border:1px solid #c9b98a;border-radius:8px}
-/* Placeholder shown between opening a domain and its capability list being built. */
-.domain__loading{font-style:italic;color:var(--muted)}
-
 .caplist{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
-.capcard{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:9px;padding:13px 15px;background:var(--white)}
+.capcard{border:1px solid var(--line);border-radius:9px;padding:13px 15px;background:var(--white)}
 .capcard__head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .capcard__head h4{margin:0;font-size:.97rem}
 .capcard__detail{margin:0 0 4px;color:var(--muted);font-size:.86rem}
@@ -75,6 +72,9 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 @media(max-width:760px){
   .capcard__due>button{margin-left:0;width:100%;justify-content:center;text-align:center;min-height:40px}
 }
+.row--task{text-decoration:none;color:inherit;cursor:pointer;border-radius:8px;padding:14px 10px;margin:0 -10px;border-bottom:1px solid var(--line)}
+.row--task:hover{background:var(--pale)}
+.row--task:focus-visible{outline:3px solid #a76600;outline-offset:2px}
 
 /* --- Milestones -------------------------------------------------------- */
 .mslist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
@@ -107,7 +107,7 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 .goaltile--on,.goaltile[aria-pressed=true]{border-color:var(--green);border-width:2px;background:#f2f8f5}
 .goaltile__title{font-weight:700;font-size:1.02rem;color:var(--green)}
 .goaltile__promise{font-size:.85rem;color:var(--muted);line-height:1.4}
-.situation{border-left:4px solid var(--green);margin-bottom:18px}
+.situation{margin-bottom:18px}
 .situation .quote{font-size:1.08rem;line-height:1.5;margin:0 0 10px}
 .q{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
 .q legend{font-weight:700;padding:0 6px}
@@ -119,7 +119,8 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 .sequence li::before{content:counter(s);position:absolute;left:0;top:9px;width:24px;height:24px;border-radius:50%;background:var(--pale);color:var(--green);display:grid;place-items:center;font-size:.8rem;font-weight:700}
 
 /* --- Simulations ------------------------------------------------------- */
-.simcard{border-left:4px solid var(--green)}
+.simcard{padding:26px}
+.sim__state{font-size:.8rem;font-weight:650;color:var(--muted);margin:0 0 4px}
 .sim{position:relative}
 .sim__promise{font-size:1.06rem;color:var(--green);font-weight:600;margin:0 0 10px}
 .sim__framing{font-size:.9rem;color:var(--muted);margin:0 0 6px}
@@ -129,7 +130,7 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 .sim__reveal li{margin:.55rem 0}
 .sim__ask{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px;background:#fbfaf6}
 .sim__ask p{margin:0}
-.sim__trap{font-size:.87rem;color:var(--muted);border-left:3px solid #c9b98a;padding-left:12px;margin:0 0 18px}
+.sim__trap{font-size:.87rem;color:var(--muted);background:var(--pale);border-radius:8px;padding:10px 12px;margin:0 0 18px}
 .sim__progress{display:flex;gap:6px;margin:4px 0 16px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .dot--on{background:var(--green)}
@@ -139,9 +140,10 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 #backup-reminder{margin:0 0 18px}
 #backup-reminder p{margin:.35rem 0}
 .ai-draft{border:1px dashed var(--amber);border-radius:10px;padding:16px;margin:14px 0}
+.ai-draft__label{font-size:.8rem;font-weight:700;margin:0 0 4px}
 .ai-draft__body{margin-top:10px}
 .ai-draft pre{white-space:pre-wrap;background:var(--pale);padding:12px;border-radius:7px}
-.notice--info{background:#eef3f8;border:1px solid #c2d2de;border-left:4px solid #41637a;border-radius:9px;padding:14px 16px;margin:14px 0;color:var(--ink)}
+.notice--info{background:#eef3f8;border:1px solid #c2d2de;border-radius:9px;padding:14px 16px;margin:14px 0;color:var(--ink)}
 .notice--info p{margin:.4rem 0}
 
 /* --- Feedback ---------------------------------------------------------- */
@@ -167,7 +169,6 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 .fb__guidance{background:var(--pale);border-radius:10px;padding:12px 15px;margin:8px 0}
 .fb__guidance strong{display:block;font-size:.88rem;margin-bottom:4px}
 .fb__section{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--white)}
-.fb__section .eyebrow{margin-bottom:6px}
 .fb__section h3{margin:0 0 8px}
 
 /* --- Profile ----------------------------------------------------------- */

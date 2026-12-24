@@ -23,7 +23,6 @@
   function render(p, localityLabel) {
     const t = p.totals;
     return '<div class="profile">' +
-      '<p class="eyebrow">MY INDEPENDENCE PROFILE</p>' +
       '<h2 id="profile-title">' + esc(p.pathway) + '</h2>' +
       '<p class="muted">Generated ' + esc(p.generated) + ' · ' + esc(localityLabel) + '</p>' +
       '<div class="notice notice--info"><p><strong>This is a learning record, not a qualification.</strong> Every line below comes from a task you completed in this browser. Most are self-reviewed, which is a local judgement, not independent verification. It is not a certificate, a credit, or a professional assessment.</p></div>' +
