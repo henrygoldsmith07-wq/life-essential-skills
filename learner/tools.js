@@ -378,12 +378,73 @@
     return html + '</div>';
   }
 
+  const asText = v => (v == null ? '' : String(v));
+  const asObject = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+
+  function normalizeRows(rows, labels) {
+    return labels.map((label, n) => {
+      const row = asObject(Array.isArray(rows) ? rows[n] : null);
+      return { label: asText(row.label).trim() || label, amount: asText(row.amount), day: asText(row.day) };
+    });
+  }
+
+  function normalizePriorities(list) {
+    return emptyReview().priorities.map((b, n) => {
+      const row = asObject(Array.isArray(list) ? list[n] : null);
+      return { action: asText(row.action), when: asText(row.when), barrier: asText(row.barrier) };
+    });
+  }
+
+  function normalizeOptions(list) {
+    return emptyDecision().options.map((b, n) => {
+      const row = asObject(Array.isArray(list) ? list[n] : null);
+      return { name: asText(row.name).trim() || b.name, notes: asText(row.notes) };
+    });
+  }
+
+  const normalizeImportance = list => DECISION_CRITERIA.map((_, n) => asText(Array.isArray(list) ? list[n] : ''));
+  const normalizeRatings = rows => DECISION_CRITERIA.map((_, c) => DECISION_OPTIONS.map((__, o) => asText(Array.isArray(rows) && Array.isArray(rows[c]) ? rows[c][o] : '')));
+
+  // Stored drafts are user-editable localStorage: repair any damaged shape so
+  // a partial write or hand edit cannot crash the tools view.
+  function normalizeDraft(raw) {
+    const d = asObject(raw);
+    const b = asObject(d.budget), r = asObject(d.review), dec = asObject(d.decision);
+    return {
+      budget: {
+        ...emptyBudget(), ...b,
+        opening: asText(b.opening),
+        income: normalizeRows(b.income, INCOME_LABELS),
+        outgoings: normalizeRows(b.outgoings, OUTGOING_LABELS),
+        irregularLabel: asText(b.irregularLabel),
+        irregularExpected: asText(b.irregularExpected),
+        irregularMonths: asText(b.irregularMonths),
+      },
+      review: {
+        ...emptyReview(), ...r,
+        practised: asText(r.practised), independent: asText(r.independent), forgot: asText(r.forgot),
+        priorities: normalizePriorities(r.priorities),
+        reviewDate: asText(r.reviewDate),
+      },
+      decision: {
+        ...emptyDecision(), ...dec,
+        question: asText(dec.question), date: asText(dec.date), deadline: asText(dec.deadline),
+        options: normalizeOptions(dec.options),
+        importance: normalizeImportance(dec.importance),
+        ratings: normalizeRatings(dec.ratings),
+        confidence: asText(dec.confidence), baseRate: asText(dec.baseRate), talkTo: asText(dec.talkTo),
+        choice: asText(dec.choice), reason: asText(dec.reason), reviewDate: asText(dec.reviewDate),
+        outcome: asText(dec.outcome), reflection: asText(dec.reflection),
+      },
+    };
+  }
+
   return {
     PREFIX, storageKey, esc, parseAmount, money,
     INCOME_LABELS, OUTGOING_LABELS,
     emptyBudget, rowTotal, irregularAllowance, budgetTotals, timingCheck, validateBudget, budgetMarkdown,
     emptyReview, validateReview, reviewMarkdown,
     DECISION_CRITERIA, DECISION_OPTIONS, emptyDecision, decisionTotals, validateDecision, decisionMarkdown, decisionForm, decisionResult,
-    logEntries, budgetForm, budgetResult, reviewForm
+    normalizeDraft, logEntries, budgetForm, budgetResult, reviewForm
   };
 });

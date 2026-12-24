@@ -230,4 +230,42 @@ t('decision markdown records choice and review for later', () => {
   assert.ok(md.includes('not evidence'));
 });
 
+t('malformed stored drafts are repaired instead of crashing the tools', () => {
+  const d = T.normalizeDraft({
+    budget: { income: null, outgoings: [null], opening: '50' },
+    review: { priorities: [null], practised: 'walked' },
+    decision: { options: [null], importance: null, ratings: [null] },
+  });
+  assert.strictEqual(d.budget.income.length, T.INCOME_LABELS.length);
+  assert.strictEqual(d.budget.outgoings.length, T.OUTGOING_LABELS.length);
+  assert.strictEqual(d.budget.opening, '50');
+  assert.strictEqual(d.review.practised, 'walked');
+  assert.strictEqual(d.review.priorities.length, 3);
+  assert.strictEqual(d.decision.options.length, 3);
+  assert.strictEqual(d.decision.importance.length, 4);
+  assert.strictEqual(d.decision.ratings.length, 4);
+  assert.ok(d.decision.ratings.every(row => row.length === 3));
+  assert.ok(T.budgetForm(d.budget).includes('Take-home income'));
+  assert.ok(T.reviewForm(d.review).includes('Priority 1 action'));
+  assert.ok(T.decisionForm(d.decision).includes('Wait or test first'));
+  assert.ok(T.budgetResult(d.budget).includes('Income'));
+  assert.ok(T.decisionResult(d.decision).includes('comparison appears here'));
+  assert.ok(T.budgetMarkdown(d.budget).includes('Monthly budget'));
+  assert.ok(T.reviewMarkdown(d.review).includes('Weekly review'));
+  assert.ok(T.decisionMarkdown(d.decision).includes('Decision workspace'));
+  assert.deepStrictEqual(T.normalizeDraft(null), { budget: T.emptyBudget(), review: T.emptyReview(), decision: T.emptyDecision() });
+  const valid = { budget: T.emptyBudget(), review: T.emptyReview(), decision: T.emptyDecision() };
+  valid.budget.income[0].amount = '900';
+  valid.review.priorities[1].action = 'Walk 10 minutes';
+  valid.decision.options[2].name = 'Ask a friend';
+  valid.decision.importance[0] = '3';
+  valid.decision.ratings[0][1] = '2';
+  const kept = T.normalizeDraft(valid);
+  assert.strictEqual(kept.budget.income[0].amount, '900');
+  assert.strictEqual(kept.review.priorities[1].action, 'Walk 10 minutes');
+  assert.strictEqual(kept.decision.options[2].name, 'Ask a friend');
+  assert.strictEqual(kept.decision.importance[0], '3');
+  assert.strictEqual(kept.decision.ratings[0][1], '2');
+});
+
 console.log('done');

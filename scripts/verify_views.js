@@ -257,6 +257,15 @@ ok('decision result frames totals as support, never a verdict',
   (() => { const d = PT.emptyDecision(); d.importance = ['3', '', '', '']; d.ratings[0] = ['3', '1', '']; return PT.decisionResult(d).includes('not a verdict'); })());
 ok('decision form escapes hostile option names',
   (() => { const d = PT.emptyDecision(); d.options[0].name = '<img src=x onerror=y>'; return !/<img src=x onerror=y>/.test(PT.decisionForm(d)); })());
+ok('malformed tool drafts are repaired instead of crashing the tools view',
+  (() => {
+    const d = PT.normalizeDraft({ budget: { income: null, outgoings: [null] }, review: { priorities: [null] }, decision: { options: [null], importance: null, ratings: [null] } });
+    return PT.budgetForm(d.budget).includes('Take-home income') &&
+      PT.reviewForm(d.review).includes('Priority 1 action') &&
+      PT.decisionForm(d.decision).includes('Wait or test first') &&
+      PT.budgetResult(d.budget).includes('Income') &&
+      PT.decisionResult(d.decision).includes('comparison appears here');
+  })());
 ok('decision markdown records choice and review date',
   (() => { const d = PT.emptyDecision(); d.question = 'Which flat?'; d.choice = 'wait'; d.reviewDate = '2026-12-01'; const md = PT.decisionMarkdown(d); return md.includes('Which flat?') && md.includes('2026-12-01'); })());
 ok('evidence log groups one attempt bundle into one entry',

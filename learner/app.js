@@ -22,7 +22,7 @@
   const freshToolsDraft=()=>({budget:T.emptyBudget(),review:T.emptyReview(),decision:T.emptyDecision()});
   let toolsDraft=freshToolsDraft(),toolsProfile=null;
   const toolsKey=()=>T.storageKey(profileId);
-  function loadTools(){try{const raw=localStorage.getItem(toolsKey());if(raw){const d=JSON.parse(raw);toolsDraft={budget:{...T.emptyBudget(),...(d.budget||{})},review:{...T.emptyReview(),...(d.review||{})},decision:{...T.emptyDecision(),...(d.decision||{})}};}else toolsDraft=freshToolsDraft();}catch{toolsDraft=freshToolsDraft();}toolsProfile=profileId;}
+  function loadTools(){try{const raw=localStorage.getItem(toolsKey());toolsDraft=raw?T.normalizeDraft(JSON.parse(raw)):freshToolsDraft();}catch{toolsDraft=freshToolsDraft();}toolsProfile=profileId;}
   function saveTools(){try{const stamp=new Date().toISOString();toolsDraft.budget.updated=stamp;toolsDraft.review.updated=stamp;toolsDraft.decision.updated=stamp;localStorage.setItem(toolsKey(),JSON.stringify(toolsDraft));}catch{}}
   window.ROADMAP_TODAY=today();
   // Offline-first: register the service worker when served over HTTP(S) so
