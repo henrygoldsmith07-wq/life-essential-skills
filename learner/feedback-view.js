@@ -98,7 +98,7 @@
     }
     if (!lines.length) return '';
     return '<section class="fb__section" aria-labelledby="guidance-heading">' +
-      '<p class="eyebrow">WORK ON THESE POINTS</p><h3 id="guidance-heading">Targeted guidance for your errors</h3>' + lines.join('') + '</section>';
+      '<h3 id="guidance-heading">Targeted guidance for your errors</h3>' + lines.join('') + '</section>';
   }
 
   // Proactive "common pitfalls to check" from the item's feedback JSON.
@@ -122,7 +122,7 @@
     }
     if (!lines.length) return '';
     return '<section class="fb__section" aria-labelledby="pitfalls-heading">' +
-      '<p class="eyebrow">CHECK THESE POINTS</p><h3 id="pitfalls-heading">Common pitfalls to check</h3>' +
+      '<h3 id="pitfalls-heading">Common pitfalls to check</h3>' +
       '<p class="muted">' + (flagged.size > 0 ? 'Beyond the errors you flagged, review these too.' : 'You did not flag any of these errors. Review them against your original answer.') + '</p>' +
       lines.join('') + '</section>';
   }
@@ -135,8 +135,8 @@
   function preemptiveGuidance(errorLabels) {
     if (!errorLabels || !errorLabels.length) return '';
     return '<section class="fb__section" aria-labelledby="prep-guidance-heading">' +
-      '<p class="eyebrow">BEFORE YOU WRITE</p><h3 id="prep-guidance-heading">Watch out for these pitfalls</h3>' +
-      '<p class="muted">These are the mistakes other learners tend to make on this task. Keep them in mind as you work.</p>' +
+      '<h3 id="prep-guidance-heading">Watch out for these pitfalls</h3>' +
+      '<p class="muted">Common mistakes on this task.</p>' +
       '<ul class="profilelist">' + errorLabels.map(l => '<li>' + esc(l) + '</li>').join('') + '</ul>' +
       '</section>';
   }
@@ -146,7 +146,7 @@
   // is escaped on render so adapter output cannot reach the page as markup.
   function draft(content, warnings) {
     return '<div class="ai-draft card" aria-label="AI-assisted draft">' +
-      '<p class="eyebrow">AI-ASSISTED DRAFT</p>' +
+      '<p class="ai-draft__label">AI-assisted draft</p>' +
       '<p class="muted">A practice aid generated on request. Useful for reasoning, but answering on your own on fresh material is what records evidence; using this counts as solving help.</p>' +
       '<div class="ai-draft__body">' + esc(content) + '</div>' +
       (warnings && warnings.length ? '<p class="muted">Note: ' + esc(warnings.join(' ')) + '</p>' : '') +

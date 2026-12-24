@@ -18,7 +18,6 @@
 
   function intro(sim, capstoneItem) {
     return '<div class="card sim">' +
-      '<p class="eyebrow">LIFE-TRANSITION SIMULATION</p>' +
       '<h2 id="task-title">' + esc(sim.title) + '</h2>' +
       '<p class="sim__promise">' + esc(sim.promise) + '</p>' +
       '<p class="sim__framing">' + esc(sim.framing) + '</p>' +
@@ -37,7 +36,7 @@
     const idx = n + 1;
     const total = sim.stages.length;
     return '<div class="card sim">' +
-      '<p class="eyebrow">PART ' + idx + ' OF ' + total + '</p>' +
+      '<p class="sim__state">Part ' + idx + ' of ' + total + '</p>' +
       '<h2 id="task-title">' + esc(s.heading) + '</h2>' +
       '<p class="sim__beat">' + esc(s.beat) + '</p>' +
       '<ol class="sim__reveal">' + s.reveal.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' +
@@ -53,7 +52,6 @@
 
   function writeUp(sim, capstoneItem, materialsHtml) {
     return '<div class="card sim">' +
-      '<p class="eyebrow">YOUR ANSWER</p>' +
       '<h2 id="task-title">' + esc(sim.title) + '</h2>' +
       (sim.records && sim.records.length
         ? '<div class="sim__records"><h3>Also part of this situation</h3><ul>' + sim.records.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul></div>'

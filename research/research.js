@@ -410,6 +410,13 @@
     $('results').replaceChildren(grid);
   }
 
+  function pickSkeletons() {
+    const box = $('picks');
+    if (!box) return;
+    box.hidden = false;
+    $('picks-list').replaceChildren(...[0, 1, 2].map(() => h('div', { class: 'pick skeleton', 'aria-hidden': 'true' })));
+  }
+
   async function loadDay(date) {
     const token = ++state.dayToken;
     state.dayItems = null;
@@ -479,6 +486,7 @@
     if (['high', 'moderate', 'reviewed'].includes(p.get('conf'))) $('f-confidence').value = p.get('conf');
     const sharedDay = p.get('day');
     state.pendingSrc = p.get('src') || '';
+    pickSkeletons();
     skeleton();
     try { state.feed = await getJson('data/feed.json'); state.feedError = false; } catch { state.feed = { items: [] }; state.feedError = true; }
     const feed = state.feed;

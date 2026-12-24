@@ -68,3 +68,12 @@ if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.domain>summary::a
   process.exit(1);
 }
 console.log('PASS: product transitions honour reduced motion.');
+
+// Unslop rules: no coloured left borders or accent bars, and no decorative
+// eyebrow labels. These are the two rules that are cheap to regress.
+const uiCss = ['learner/style.css', 'learner/product.css', 'research/research.css'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+if (/border-left\s*:/.test(uiCss)) { console.log('FAIL: a stylesheet has a left border'); process.exit(1); }
+const uiHtml = ['index.html', 'learner/index.html', 'research/index.html'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const uiJs = ['learner/app.js', 'learner/roadmap-view.js', 'learner/profile-view.js', 'learner/feedback-view.js', 'learner/onboarding-view.js', 'learner/simulation-view.js', 'research/research.js'].map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+if (/class="eyebrow"/.test(uiHtml + uiJs)) { console.log('FAIL: an eyebrow label is rendered'); process.exit(1); }
+console.log('PASS: no coloured left borders or eyebrow labels.');

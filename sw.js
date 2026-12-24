@@ -21,8 +21,8 @@
 // Bump CACHE whenever any precached file changes, or returning visitors keep
 // being served the previous shell from cache-first. SHELL_HASH is checked in
 // CI against the files below; update it in the same commit.
-// SHELL_HASH: cacfea84b70963df
-const CACHE = 'les-v16';
+// SHELL_HASH: a7d7bf34d0461a0c
+const CACHE = 'les-v17';
 
 const PRECACHE = [
   '/',

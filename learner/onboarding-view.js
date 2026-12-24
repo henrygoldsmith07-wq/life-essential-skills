@@ -24,7 +24,7 @@
   }
 
   function situation(goal) {
-    return '<div class="card situation"><p class="eyebrow">YOUR SITUATION</p><p class="quote">' + esc(goal.situation) + '</p>' +
+    return '<div class="card situation"><p class="quote">' + esc(goal.situation) + '</p>' +
       '<p>' + esc(goal.why_useful) + '</p></div>';
   }
 
