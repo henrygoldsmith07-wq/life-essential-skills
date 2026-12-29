@@ -58,5 +58,16 @@ console.log('E.summary calls per roadmap(): ' + calls);
 const comps = D.skills.competencies.length;
 ok('each competency summary is computed exactly once per render', calls === comps, calls + ' for ' + comps + ' competencies');
 
+// The dashboard renders the roadmap and the profile in the same pass. The
+// profile accepts the roadmap that was already built, so the summaries are
+// computed once per navigation, not once per surface.
+let profileCalls = 0;
+E.summary = function (...a) { profileCalls++; return realSummary.apply(E, a); };
+const sharedRm = R.roadmap(st, D, TODAY);
+R.profile(st, D, TODAY, sharedRm);
+E.summary = realSummary;
+console.log('E.summary calls for roadmap + profile sharing one roadmap: ' + profileCalls);
+ok('profile reuses a precomputed roadmap instead of rebuilding it', profileCalls === comps, profileCalls + ' for ' + comps + ' competencies');
+
 console.log(fail === 0 ? '\nPERFORMANCE OK' : '\n' + fail + ' FAILURE(S)');
 process.exit(fail === 0 ? 0 : 1);
