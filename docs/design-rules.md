@@ -51,3 +51,23 @@ After:
 - Discover renders pick skeletons before the feed arrives and uses one shimmer
   for cards, picks and stat text, with a single reduced-motion rule.
 - No nested modals exist; copy has no marketing words or exclamation marks.
+
+## Design pass — 29 Dec 2026 (reference pack + winning mechanics)
+
+Applied Henry's 29 Dec direction: one strong visual anchor per screen, one accent
+colour per screen, real materials and soft shadows, big numerals, one idea per
+screen, the nine dark-mode rules, and the winning mechanics from the 10-app list.
+
+- **Dark theme** (nine dark-mode rules): tinted near-black page `#0f1513`, cards a
+  shade lighter `#161f1c`, dimmed nav, softened green/red/amber, text at ~90% white,
+  a thin lit top edge on cards, magenta-free state surfaces re-tinted for dark.
+- **Consistency ring** (Streaks): Today opens with a ring for consecutive active days,
+  the run capped at seven for the ring's fill; the count is the big numeral.
+- **Year in dots** (Life Dots): Progress shows 52 × 7 dots, one per day, lit only on
+  days that hold a stored attempt, review or observation — nothing invented.
+- **Budget jar** (Marble): the budget tool draws a jar that fills to the share of
+  income still unallocated.
+- **Onboarding question** (Bevel's first rule): "What is holding you back?" appears
+  before the goal questions and each answer names the part of the product it maps to.
+- One accent colour per screen (the green), soft shadows via the lit top edge, and
+  numerals set larger and tabular for the metrics, ring count and day totals.

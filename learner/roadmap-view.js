@@ -163,5 +163,23 @@
       blockedPanel(rm);
   }
 
-  return { render, nextPanel, milestoneRow, chip, capabilityRow, domainCard, domainBody, legend, materialWarningsPanel };
+  /* Year in dots: one dot per day, lit on days with stored evidence. */
+  function activityGrid(act) {
+    const cell = d => '<span class="year__dot' + (d.active ? ' year__dot--on' : '') + (d.future ? ' year__dot--future' : '') + '" title="' + esc(d.date) + '"></span>';
+    return '<div class="year" role="img" aria-label="' + act.active_days + ' active day' + (act.active_days === 1 ? '' : 's') + ' in the last year">' +
+      act.weeks.map(col => '<span class="year__col">' + col.map(cell).join('') + '</span>').join('') + '</div>';
+  }
+
+  /* Consistency ring: consecutive active days, capped at a week. */
+  function streakRing(act) {
+    const c = 2 * Math.PI * 26;
+    const pct = Math.min(1, act.streak / 7);
+    return '<div class="ring" role="img" aria-label="' + act.streak + ' day' + (act.streak === 1 ? '' : 's') + ' in a row">' +
+      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<circle class="ring__track" cx="32" cy="32" r="26"></circle>' +
+      '<circle class="ring__fill" cx="32" cy="32" r="26" stroke-dasharray="' + (pct * c).toFixed(1) + ' ' + c.toFixed(1) + '"></circle>' +
+      '</svg><span class="ring__num">' + act.streak + '</span></div>';
+  }
+
+  return { render, nextPanel, milestoneRow, chip, capabilityRow, domainCard, domainBody, legend, materialWarningsPanel, activityGrid, streakRing };
 });
