@@ -332,7 +332,7 @@ ok('the simulation write-up offers the same AI coaching affordance as a task',
 // A browser restores <details> open state on reload and back-navigation, and may
 // fire 'toggle' before the listener is attached, which would leave the
 // "Open to see every skill in this area" placeholder visible forever.
-const renderRoadmapSrc = (appSrc.match(/function renderRoadmap\(\)\{[\s\S]*?\n  \}/) || [''])[0];
+const renderRoadmapSrc = (appSrc.match(/function renderRoadmap\([^)]*\)\{[\s\S]*?\n  \}/) || [''])[0];
 ok('renderRoadmap loads any domain already open when the listener attaches',
   /if\(det\.open\)/.test(renderRoadmapSrc));
 ok('renderRoadmap guards the lazy body against double loading',
