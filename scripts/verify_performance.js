@@ -35,15 +35,19 @@ for (let n = 0; n < 200; n++) {
 }
 console.log('records: ' + st.records.length + ', competencies: ' + D.skills.competencies.length);
 
-// Warm up, then measure.
+// Warm up, then measure CPU time, not wall clock: this guard also runs on
+// shared boxes and loaded CI runners where wall time swings 5x under
+// contention (same code measured 10 ms CPU / 48 ms wall at load 16), while the
+// work done per call is unchanged. A real regression moves CPU time.
 R.roadmap(st, D, TODAY);
-const t0 = process.hrtime.bigint();
+const t0 = process.cpuUsage();
 const N = 10;
 for (let i = 0; i < N; i++) R.roadmap(st, D, TODAY);
-const ms = Number(process.hrtime.bigint() - t0) / 1e6 / N;
-console.log('roadmap() with ' + st.records.length + ' records: ' + ms.toFixed(1) + ' ms per call');
+const cpu = process.cpuUsage(t0);
+const ms = (cpu.user + cpu.system) / 1000 / N;
+console.log('roadmap() with ' + st.records.length + ' records: ' + ms.toFixed(1) + ' ms CPU per call');
 
-ok('roadmap derivation stays under 120ms for a 200-record learner', ms < 120, ms.toFixed(1) + 'ms');
+ok('roadmap derivation stays under 120ms CPU for a 200-record learner', ms < 120, ms.toFixed(1) + 'ms CPU');
 
 // Count how many times the engine summary is computed per render. This is the
 // dominant cost. It must be exactly one per competency: the roadmap asks for the
