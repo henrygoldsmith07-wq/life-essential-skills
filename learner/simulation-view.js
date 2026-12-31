@@ -36,7 +36,7 @@
     const idx = n + 1;
     const total = sim.stages.length;
     return '<div class="card sim">' +
-      '<p class="sim__state">Part ' + idx + ' of ' + total + '</p>' +
+      '<p class="sim__state">Part <span class="sim__num">' + idx + '</span> of ' + total + '</p>' +
       '<h2 id="task-title">' + esc(s.heading) + '</h2>' +
       '<p class="sim__beat">' + esc(s.beat) + '</p>' +
       '<ol class="sim__reveal">' + s.reveal.map(r => '<li>' + esc(r) + '</li>').join('') + '</ol>' +

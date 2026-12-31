@@ -78,7 +78,7 @@ const capItem = D.bank.items.find(i => i.id === sim.capstone);
 const simIntro = SV.intro(sim, capItem);
 ok('sim intro renders', simIntro.includes(sim.title) && simIntro.includes(sim.promise));
 ok('sim intro has begin button', simIntro.includes('sim-begin'));
-ok('sim stage renders', SV.stage(sim, 0).includes('Part 1 of 3'));
+ok('sim stage renders', SV.stage(sim, 0).replace(/<[^>]+>/g, '').includes('Part 1 of 3'));
 ok('sim all stages render', sim.stages.every((s, n) => SV.stage(sim, n).length > 100));
 ok('sim writeUp renders', SV.writeUp(sim, capItem, '<p>materials</p>').includes('textarea'));
 

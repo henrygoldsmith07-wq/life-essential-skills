@@ -71,3 +71,27 @@ screen, the nine dark-mode rules, and the winning mechanics from the 10-app list
   before the goal questions and each answer names the part of the product it maps to.
 - One accent colour per screen (the green), soft shadows via the lit top edge, and
   numerals set larger and tabular for the metrics, ring count and day totals.
+
+## Design pass 2 - 31 Dec 2026 (Roadmap, simulation, landing)
+
+Second pass at the screens the 29 Dec pass did not touch, same rules: one anchor
+per screen, big numerals, one accent, the nine dark-mode rules.
+
+- **Milestones anchor** (Roadmap): the Milestones panel now opens with the earned
+  count as a 2.2rem tabular numeral (`earned of total`) plus a slim fill bar, so the
+  screen reads as progress instead of a paragraph.
+- **Stage numeral** (Simulation): the current part is set as a 1.6rem tabular numeral
+  inside the unchanged `Part 1 of 3` line.
+- **Landing dark theme**: the landing page previously borrowed the browser default
+  black. It now declares its own dark surface: tinted near-black page `#0f1513`, text
+  at ~90% white, a note card a shade lighter `#161f1c` with a thin lit top edge, a
+  dimmed header rule and the softened accent `#6fd3b8` (with `#06231c` text on fills).
+- **Discover audit**: `research/research.css` already carried its dark variable set
+  (tinted `#0f1513` page, `#161f1c` cards, dimmed toolbar, softened accent) from
+  the 29 Dec pass, so no further change was needed there.
+
+- **Guard script** (Henry 31 Dec software-factory rule): `scripts/verify_miss_classes.js`
+  now checks the recurring miss classes automatically in CI - AA contrast for every
+  text/background token pair in light and dark, every light token re-tinted in the
+  dark block, a dark block in every stylesheet that styles app surfaces, and the
+  landing page owning a tinted dark page with a lighter note card and AA accent.

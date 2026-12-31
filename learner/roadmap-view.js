@@ -107,7 +107,8 @@
     const rest = rm.milestones.filter(m => !m.earned);
     return '<section class="card" aria-labelledby="ms-heading">' +
       '<h2 id="ms-heading">Milestones</h2>' +
-      '<p>' + earned.length + ' of ' + rm.total_milestones + ' earned. Each one is backed by your own demonstration, not a score.</p>' +
+      '<p class="mscount"><span class="mscount__num">' + earned.length + '</span> of ' + rm.total_milestones + ' earned. Each one is backed by your own demonstration, not a score.</p>' +
+      '<div class="mscount__bar" role="img" aria-label="' + earned.length + ' of ' + rm.total_milestones + ' milestones earned"><span style="width:' + Math.round(earned.length / Math.max(1, rm.total_milestones) * 100) + '%"></span></div>' +
       (earned.length ? '<ul class="mslist">' + earned.map(milestoneRow).join('') + '</ul>' :
         '<p class="empty">Nothing earned yet. Milestones appear the moment a real demonstration backs them.</p>') +
       (rest.length ? '<details><summary>Still to earn (' + rest.length + ')</summary><ul class="mslist">' + rest.map(milestoneRow).join('') + '</ul></details>' : '') +

@@ -259,6 +259,13 @@ h4{font-size:.95rem;margin:0 0 6px;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.ring__fill,.jar__fill{transition:none}}
 @media print{.year,.jar,.streakcard{display:none}}
 
+/* --- Design pass 2: milestone and stage numerals ------------------------- */
+.mscount{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 .5rem}
+.mscount__num{font-size:2.2rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mscount__bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:0 0 1rem}
+.mscount__bar span{display:block;height:100%;background:var(--green)}
+.sim__num{font-size:1.6rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-right:.15rem}
+
 /* --- Dark-mode surfaces (28 Dec 2026) ---------------------------------- */
 @media (prefers-color-scheme: dark){
   .fb__result--done,.ms--earned,.domain[data-complete]{background:#12251e;border-color:rgba(111,211,184,.35)}

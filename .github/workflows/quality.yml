@@ -47,6 +47,8 @@ jobs:
         run: python3 scripts/build_adaptive_coverage.py --check
       - name: Verify the roadmap never contradicts the deterministic engine
         run: node scripts/verify_roadmap.js
+      - name: Verify the recurring miss classes (contrast, dark palette parity, landing dark theme, mount coverage)
+        run: node scripts/verify_miss_classes.js
       - name: Verify the learner product views render and the AI boundary holds
         run: node scripts/verify_views.js
       - name: Verify every class the views emit is actually styled
