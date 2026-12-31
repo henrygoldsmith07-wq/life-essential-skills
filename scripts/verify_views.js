@@ -278,5 +278,29 @@ ok('evidence log groups one attempt bundle into one entry',
     return entries.length === 1 && entries[0].summary.includes('c.1');
   })());
 
+ok('year in dots derives activity from stored evidence only',
+  (() => {
+    const s = { records: [{ date: '2026-10-05' }, { date: '2026-10-04' }], reviews: [{ date: '2026-10-03' }], observations: [{ date: '2026-10-01' }] };
+    const act = R.activity(s, TODAY);
+    return act.active_days === 4 && act.streak === 3 && act.weeks.length === 52 && act.weeks.every(col => col.length === 7);
+  })());
+ok('year in dots renders one dot per day with the active days lit',
+  (() => {
+    const act = R.activity({ records: [{ date: TODAY }], reviews: [], observations: [] }, TODAY);
+    const html = RV.activityGrid(act);
+    return (html.match(/class="year__dot/g) || []).length === 364 && (html.match(/year__dot--on/g) || []).length === 1 && html.includes('1 active day');
+  })());
+ok('streak ring renders the consecutive-day count',
+  (() => {
+    const act = R.activity({ records: [{ date: TODAY }, { date: '2026-10-04' }], reviews: [], observations: [] }, TODAY);
+    const html = RV.streakRing(act);
+    return html.includes('ring__num') && html.includes('>2<') && html.includes('day');
+  })());
+ok('budget jar fill reflects unallocated income',
+  (() => {
+    const b = PT.emptyBudget(); b.income[0].amount = '1000'; b.outgoings[0].amount = '250';
+    return PT.budgetResult(b).includes('jar__fill') && PT.budgetResult(b).includes('height:75%');
+  })());
+
 console.log(fail === 0 ? '\nALL VIEW CHECKS PASS' : '\n' + fail + ' FAILURE(S)');
 process.exit(fail === 0 ? 0 : 1);

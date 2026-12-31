@@ -221,7 +221,7 @@
     const t = budgetTotals(b);
     const timing = timingCheck(b.opening, b.income, b.outgoings);
     const warnings = validateBudget(b);
-    let html = '<div class="tool__summary" aria-live="polite"><p class="tool__total">Income <strong>' + esc(money(t.income)) + '</strong> · Outgoings <strong>' + esc(money(t.outgoings)) + '</strong>' +
+    let html = '<div class="tool__summary" aria-live="polite"><div class="jar" aria-hidden="true"><span class="jar__fill" style="height:' + Math.round((t.income > 0 ? Math.max(0, Math.min(1, t.unallocated / t.income)) : 0) * 100) + '%"></span></div><p class="tool__total">Income <strong>' + esc(money(t.income)) + '</strong> · Outgoings <strong>' + esc(money(t.outgoings)) + '</strong>' +
       (t.allowance ? ' (includes ' + esc(money(t.allowance)) + ' monthly allowance)' : '') +
       ' · <span class="' + (t.unallocated < 0 ? 'tool__gap' : 'tool__ok') + '">Unallocated ' + esc(money(t.unallocated)) + '</span></p>';
     if (timing) html += '<p class="muted">Lowest balance through the month: ' + esc(money(timing.lowest)) + (timing.belowZero ? ' — below zero.' : ' — stays above zero.') + '</p>';

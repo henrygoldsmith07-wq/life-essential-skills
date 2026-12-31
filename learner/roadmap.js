@@ -459,5 +459,41 @@
     };
   }
 
-  return { roadmap, onboarding, profile, milestone, STAGE, CAP_LABEL, urgency };
+  /* A year in dots: one cell per day, lit only on days that hold stored
+   * evidence (an attempt, an assessor review or an observed check). Ends on
+   * the current week, so the last column always contains today. Evidence only:
+   * a day with no stored record is never lit. */
+  function activity(state, today, weeks = 52) {
+    const seen = new Set();
+    for (const r of state.records || []) if (typeof r.date === 'string') seen.add(r.date);
+    for (const r of state.reviews || []) if (typeof r.date === 'string') seen.add(r.date);
+    for (const o of state.observations || []) if (typeof o.date === 'string') seen.add(o.date);
+    const dayMs = 86400000;
+    const end = Date.parse(`${today}T00:00:00Z`);
+    const start = end - (weeks * 7 - 1) * dayMs;
+    const columns = [];
+    let activeDays = 0;
+    for (let w = 0; w < weeks; w++) {
+      const col = [];
+      for (let d = 0; d < 7; d++) {
+        const at = start + (w * 7 + d) * dayMs;
+        const date = new Date(at).toISOString().slice(0, 10);
+        const on = seen.has(date);
+        if (on) activeDays++;
+        col.push({ date, active: on, future: at > end });
+      }
+      columns.push(col);
+    }
+    // Consecutive active days ending today. Today may still be empty, so the
+    // run is allowed to start yesterday; every later gap ends it.
+    let streak = 0;
+    for (let i = 0, cursor = end; i < 366; i++, cursor -= dayMs) {
+      const date = new Date(cursor).toISOString().slice(0, 10);
+      if (seen.has(date)) streak++;
+      else if (i > 0) break;
+    }
+    return { weeks: columns, active_days: activeDays, streak };
+  }
+
+  return { roadmap, onboarding, profile, milestone, activity, STAGE, CAP_LABEL, urgency };
 });
