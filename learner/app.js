@@ -154,13 +154,14 @@
   }
   function renderToday(rec,p){
     const path=D.index.pathways.find(p=>p.id===state.pathway),upcoming=p.skills.filter(s=>s.next_review&&s.last_demonstrated&&s.next_review>today()).sort((a,b)=>a.next_review.localeCompare(b.next_review));
+    const act=Roadmap.activity(state,today());
     const heading=rec.item?.title||(rec.kind==='complete'?'Choose your next focus':rec.kind==='locality-needed'?'Choose the relevant locality':rec.kind==='fresh-materials-needed'?rec.heading:'A fresh task is needed');
     const freshMsg = rec.kind === 'fresh-materials-needed'
       ? '<p>No unseen cases remain for ' + esc(rec.competency_title || 'this skill area') + '. An assessor must prepare new materials — repeating a known answer cannot prove transfer.</p><p>Choose another goal or a supported locality to find work that is available now, or ask an assessor for fresh materials for this skill.</p>'
       : rec.kind === 'complete'
       ? '<p>Every skill in your current focus is demonstrated. Browse the <a href="#progress">Profile</a> to see upcoming retention checks, or <a href="#pathways">choose a different pathway</a> to keep building.</p>'
       : '<p>Choose another goal, a supported locality, or ask an assessor for different materials.</p>';
-    $('today-content').innerHTML=onboardingPrompt()+backupReminder()+'<div class="card feature"><p class="muted">'+esc(path.title)+' · '+esc(localityLabel())+'</p><h2>'+esc(heading)+'</h2>'+(rec.item?'<p class="time">About '+rec.estimated_time_minutes+' minutes</p>':'')+'<h3>Why this step?</h3>'+list(rec.reason.slice(0,2))+(rec.reason.length>2?'<details><summary>More about this recommendation</summary>'+list(rec.reason.slice(2))+'</details>':'')+(rec.item?'<div class="actions">'+taskButton(rec.item.id,rec.kind==='retention'?'Try a fresh review':'Start this task')+'<button type="button" class="secondary" data-learn="'+esc(rec.learn_path)+'">Learn the skill</button></div><p class="muted">Afterwards: compare your original response with the rubric, record help, and get a next step. Self-review is not independent verification.</p>':freshMsg)+'</div><div class="grid">'+
+    $('today-content').innerHTML=onboardingPrompt()+backupReminder()+'<div class="card streakcard">'+RV.streakRing(act)+'<p><strong>'+act.streak+' day'+(act.streak===1?'':'s')+' in a row</strong><span class="muted"> · '+act.active_days+' active days this year</span></p></div>'+'<div class="card feature"><p class="muted">'+esc(path.title)+' · '+esc(localityLabel())+'</p><h2>'+esc(heading)+'</h2>'+(rec.item?'<p class="time">About '+rec.estimated_time_minutes+' minutes</p>':'')+'<h3>Why this step?</h3>'+list(rec.reason.slice(0,2))+(rec.reason.length>2?'<details><summary>More about this recommendation</summary>'+list(rec.reason.slice(2))+'</details>':'')+(rec.item?'<div class="actions">'+taskButton(rec.item.id,rec.kind==='retention'?'Try a fresh review':'Start this task')+'<button type="button" class="secondary" data-learn="'+esc(rec.learn_path)+'">Learn the skill</button></div><p class="muted">Afterwards: compare your original response with the rubric, record help, and get a next step. Self-review is not independent verification.</p>':freshMsg)+'</div><div class="grid">'+
     (rec.blocked&&rec.blocked.length
       ?'<div class="card"><h3>Skills you need first</h3><p>These goals are in your pathway but wait on a prerequisite:</p><ul>'+rec.blocked.slice(0,4).map(b=>'<li><strong>'+esc(skillName(b.competency_id))+'</strong> — needs '+esc(b.missing.map(skillName).join(', '))+'</li>').join('')+(rec.blocked.length>4?'<li class="muted">'+esc((rec.blocked.length-4)+' more...')+'</li>':'')+'</ul><a href="#progress">Show all blocked skills</a></div>'
       :'')+
@@ -168,7 +169,8 @@
   }
   function renderProgress(p){
     const labels={self_reviewed:'Independent, self-reviewed',assessor_reviewed:'Independent, assessor-reviewed',assisted:'Completed with help',needs_work:'Needing practice',retention_passed:'Delayed checks passed',due:'Delayed checks due'};
-    $('progress-content').innerHTML='<div class="metric-grid">'+Object.entries(labels).map(([k,l])=>'<div class="metric"><strong>'+p.totals[k]+'</strong><span>'+esc(l)+'</span></div>').join('')+'</div><p>'+p.totals.knowledge+' knowledge checks met. Written planning and judgement do not prove physical performance.</p><div class="card"><h2>Practical checks</h2>'+D.practical.rubrics.map(r=>{const last=state.observations.filter(o=>o.kind===r.id).at(-1),gate=E.rollup(state,r.gate,D);return '<div class="row"><div><h3>'+esc(r.title)+'</h3><p>'+esc(last?U.statuses[last.outcome]+' · observed '+last.date:'Needs an observed practical check')+'</p><p class="muted">Written answers alone are insufficient. '+gate.practical_missing.length+' practical checks still needed for this domain gate.</p></div><a href="#assessor">Arrange an observed check</a></div>';}).join('')+'</div>'+p.domains.map(d=>'<div class="card"><h2>'+esc(d.title)+'</h2><p>'+d.demonstrated+' independent · '+d.assisted+' with help · '+d.due+' checks due</p><details><summary>Skills and next steps</summary>'+p.skills.filter(s=>s.domain===d.id).map(s=>{
+    const act=Roadmap.activity(state,today());
+    $('progress-content').innerHTML='<div class="metric-grid">'+Object.entries(labels).map(([k,l])=>'<div class="metric"><strong>'+p.totals[k]+'</strong><span>'+esc(l)+'</span></div>').join('')+'</div><p>'+p.totals.knowledge+' knowledge checks met. Written planning and judgement do not prove physical performance.</p><div class="card yearcard"><h2>Your year</h2>'+RV.activityGrid(act)+'<p class="muted">One dot per day. '+act.active_days+' active day'+(act.active_days===1?'':'s')+' · '+act.streak+' day'+(act.streak===1?'':'s')+' in a row.</p></div><div class="card"><h2>Practical checks</h2>'+D.practical.rubrics.map(r=>{const last=state.observations.filter(o=>o.kind===r.id).at(-1),gate=E.rollup(state,r.gate,D);return '<div class="row"><div><h3>'+esc(r.title)+'</h3><p>'+esc(last?U.statuses[last.outcome]+' · observed '+last.date:'Needs an observed practical check')+'</p><p class="muted">Written answers alone are insufficient. '+gate.practical_missing.length+' practical checks still needed for this domain gate.</p></div><a href="#assessor">Arrange an observed check</a></div>';}).join('')+'</div>'+p.domains.map(d=>'<div class="card"><h2>'+esc(d.title)+'</h2><p>'+d.demonstrated+' independent · '+d.assisted+' with help · '+d.due+' checks due</p><details><summary>Skills and next steps</summary>'+p.skills.filter(s=>s.domain===d.id).map(s=>{
       const c=D.skills.competencies.find(c=>c.id===s.competency_id);
       const isRetentionDue = s.last_demonstrated && s.next_review && s.next_review <= today();
       // A retention check must use material the learner has NOT seen: the
@@ -475,7 +477,12 @@
     host.querySelector('#onboard-step')?.remove();
     const step=document.createElement('div');
     step.className='card onboard';step.id='onboard-step';
-    step.innerHTML=OV.situation(goal)+OV.questions(goal,null)+'<div id="onboard-error"></div>';
+    step.innerHTML=OV.situation(goal)+'<p class="blocker__ask">What is holding you back?</p>'+OV.blockers()+OV.questions(goal,null)+'<div id="onboard-error"></div>';
+    step.querySelectorAll('[data-blocker]').forEach(b=>b.onclick=()=>{
+      step.querySelectorAll('.blocker').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      const host=step.querySelector('.blocker__payoff');if(host)host.remove();
+      b.insertAdjacentHTML('afterend',OV.blockerPayoff(b.dataset.blocker));
+    });
     host.insertAdjacentElement('afterbegin',step);
     const form=$('onboard-form');if(form)form.onsubmit=e=>{e.preventDefault();applyOnboarding(goalId,form);};
     // Move focus into the new step so a keyboard or screen-reader user is taken

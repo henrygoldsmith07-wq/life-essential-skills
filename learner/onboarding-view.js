@@ -50,5 +50,27 @@
     return '<ol class="sequence">' + plan.sequence.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>';
   }
 
-  return { goalList, situation, questions, sequence, goalCard, esc };
+  // Bevel's onboarding rule (Henry, 29 Dec): ask what is holding the learner
+  // back before asking anything else, and make every answer pay off by
+  // pointing at the part of the product it maps to.
+  const BLOCKERS = [
+    { id: 'where', label: 'I do not know where to start', payoff: 'Today picks one task from your evidence. No browsing needed.', route: 'today' },
+    { id: 'forget', label: 'I forget what I learn', payoff: 'Progress shows your active days and when each skill is due for a fresh check.', route: 'progress' },
+    { id: 'hard', label: 'I avoid the hard bits', payoff: 'Practice puts the skill areas that still need work first.', route: 'practice' },
+    { id: 'time', label: 'I cannot find the time', payoff: 'Every task shows its minutes, and Tools plans a whole month in one screen.', route: 'tools' }
+  ];
+
+  function blockers() {
+    return '<div class="blockers" role="group" aria-label="What is holding you back">' +
+      BLOCKERS.map(b => '<button type="button" class="blocker" data-blocker="' + esc(b.id) + '">' + esc(b.label) + '</button>').join('') +
+      '</div>';
+  }
+
+  function blockerPayoff(id) {
+    const b = BLOCKERS.find(x => x.id === id);
+    if (!b) return '';
+    return '<p class="blocker__payoff"><strong>' + esc(b.payoff) + '</strong> <a href="#' + esc(b.route) + '">Show me</a></p>';
+  }
+
+  return { goalList, situation, questions, sequence, goalCard, blockers, blockerPayoff, BLOCKERS, esc };
 });

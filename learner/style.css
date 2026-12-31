@@ -7,3 +7,18 @@
 .filters{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}.filters select,input[type=search]{width:100%}input[type=search]{padding:12px;border:1px solid #8d9f93;border-radius:7px;color:var(--ink);background:var(--white)}.skill-card,.criterion{border-bottom:1px solid var(--line);padding:18px 0}.skill-card:last-child,.criterion:last-child{border:0}.task-text{white-space:pre-line}.time{font-weight:700;color:var(--green)}input[type=file]{max-width:100%}body{overflow-wrap:anywhere}.criterion label{display:block}.criterion select{max-width:100%}@media(max-width:650px){.filters{grid-template-columns:1fr}.nav{flex-wrap:wrap;overflow:visible}.nav a{min-height:44px}}
 
 .feature .actions button:first-child{background:var(--green);color:white}
+
+/* --- Dark mode (9 rules, 28 Dec 2026) ---------------------------------- */
+/* Tinted near-black page, cards a shade lighter (closer things lighter),
+   dimmed nav, softened accents, ~90% white text, a thin light top edge on
+   cards so they read as lit from above. */
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;--paper:#0f1513;--ink:#e6eeeb;--muted:#9fb0aa;--green:#6fd3b8;--pale:#17211e;--line:rgba(180,210,200,.16);--white:#161f1c;--amber:#e6b963;--red:#e08a7f}
+  button,.button{color:#06231c}
+  a{color:var(--green)}
+  .card,.feature,.profile,.metric,.domain{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .nav a{color:var(--muted)}
+  .nav a[aria-current=page]{color:var(--green);background:var(--pale)}
+  .brand-mark{background:var(--ink);color:var(--white)}
+  .notice{background:#2a2312;color:var(--amber)}
+}
