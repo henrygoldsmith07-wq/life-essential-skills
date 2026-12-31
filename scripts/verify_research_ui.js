@@ -95,6 +95,10 @@ const { byId, tabs, counts, document } = mainDom;
 const docListeners = mainDom.listeners;
 
 const FEED = read('research/data/feed.json');
+if (!(FEED.sources || []).some((s) => s.ok === false && s.error)) {
+  FEED.sources = [...(FEED.sources || []), { id: 'fixture-failed', name: 'Fixture source', group: 'Fixture', home: 'https://example.org', ok: false, count: 0, error: 'HTTP 429' }];
+}
+const FAILED_SOURCE = FEED.sources.find((s) => s.ok === false && s.error);
 const PAPERS = read('research/data/papers.json');
 const ARCHIVE = read('research/data/archive/index.json');
 let lastHash = '';
@@ -136,7 +140,7 @@ const textOf = (id) => byId[id].textContent;
   ok('init renders cards from the real feed', cardCount() > 0, cardCount() + ' cards');
   ok('today’s picks render', byId.picks.hidden === false && byId['picks-list'].children.length >= 2);
   ok('source health renders', byId['source-list'].descendants().some((c) => c.tagName === 'LI'));
-  ok('a failed source explains why in visible text', /unavailable today — HTTP 429/.test(textOf('source-list')), textOf('source-list').slice(-90));
+  ok('a failed source explains why in visible text', textOf('source-list').includes(`${FAILED_SOURCE.name} — unavailable today — ${FAILED_SOURCE.error}`), textOf('source-list').slice(-90));
 
   tabs.find((t) => t.dataset.view === 'facts').fire('click');
   await flush();

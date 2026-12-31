@@ -191,8 +191,8 @@
       const retentionDue=i.competencies.map(cid=>{const s=E.summary(state,cid,D);return s.last_demonstrated&&s.next_review&&s.next_review<=today()?s.next_review:null;}).filter(Boolean);const isRetention=retentionDue.length>0;return '<a class="row row--task" href="#practice" data-task="'+esc(i.id)+'"><div><h3>'+esc(i.title)+'</h3><p class="meta">'+(isRetention?'<span class="pill">Return check</span> · due '+esc(retentionDue.sort()[0])+' · ':'') +i.estimated_time_minutes+' minutes · '+(known?'Familiar material · practice with help':i.mode==='knowledge'?'Knowledge check':'Fresh situation')+(i.family==='capstone'?' · Tests '+esc(i.competencies.map(cid=>D.skills.competencies.find(c=>c.id===cid).title.split(' · ')[0]).join(', ')):'')+(missing.length?'<p class="muted">Build supporting skills first, or use this as a diagnostic.</p>':'')+(errs.length?'<p class="muted">Work on: '+esc(errs.join(', '))+'</p>':'')+'</div></a>';
     }).join('')+'</div>').join(''):('<p class="empty">'+($('practice-filter').value==='recommended'&&!state.records.length?'Start with the suggested task on Today, or switch to Fresh tasks or Browse all to find material to try.':$('practice-filter').value==='needs-work'?'Nothing needs work right now — every skill in this area has been demonstrated. Try a capstone, a retention check, or browse all tasks for more practice.':$('practice-filter').value==='review-due'?(E.progress(state,D,today()).totals.due?'Some retention checks are overdue but every unseen variant has been used. Open the Profile or Today page to see the checks, or ask an assessor for fresh materials.':'No retention checks are overdue. Open a skill on the progress page to see upcoming review dates, or try fresh tasks.'):'Choose fresh tasks, another skill area, or browse all.')+'</p>');
   }
-  function renderRoadmap(){
-    const rm=Roadmap.roadmap(state,D,today());
+  function renderRoadmap(precomp){
+    const rm=precomp||Roadmap.roadmap(state,D,today());
     $('roadmap-content').innerHTML=RV.render(rm);
     // Lazy reveal: capability lists are only built when a domain is opened, so
     // first paint costs 12 collapsed rows instead of ~92 capability cards.
@@ -224,8 +224,8 @@
     }).join('');
     $('simulations-content').innerHTML=cards||'<p class="empty">No simulations are available for the current guidance locality.</p>';
   }
-  function renderProfile(){
-    const p=Roadmap.profile(state,D,today());
+  function renderProfile(precomp){
+    const p=Roadmap.profile(state,D,today(),precomp);
     $('profile-content').innerHTML=PV.render(p,localityLabel())+'<div class="actions"><button type="button" class="secondary" id="print-profile">Print or save as PDF</button><button type="button" class="secondary" id="export-calendar">Download retention calendar</button></div>';
     $('print-profile').onclick=()=>window.print();
      $('export-calendar').onclick=()=>{const ics=icsExport(p);if(ics){downloadText('life-skills-retention.ics',ics,'text/calendar');notice('Retention calendar downloaded.');}else{notice('No upcoming retention checks to export.');}};
@@ -306,7 +306,7 @@
   }
   function render(){
     const rec=E.recommend(state,D,today()),p=E.progress(state,D,today());$('locality').value=state.locality;$('goal').value=state.goal_competencies[0]||'';renderProfiles();
-    renderToday(rec,p);renderRoadmap();renderProgress(p);$('progress-content').insertAdjacentHTML('beforeend',evidenceLogHtml());renderPractice();renderSimulations();renderTools(false);renderProfile();assessor.render();
+    const rmOne=Roadmap.roadmap(state,D,today());renderToday(rec,p);renderRoadmap(rmOne);renderProgress(p);$('progress-content').insertAdjacentHTML('beforeend',evidenceLogHtml());renderPractice();renderSimulations();renderTools(false);renderProfile(rmOne);assessor.render();
     $('pathways-content').innerHTML='<div class="grid">'+D.index.pathways.map(p=>'<div class="card"><h2>'+esc(p.title)+'</h2><p>'+esc(p.domains.map(d=>D.index.domains.find(x=>x.id===d).title).join(', '))+'</p><p>30 suggested sessions, adjusted to your evidence. Finish with '+esc(D.index.capstones.find(c=>c.id===p.capstone).title)+'.</p><button type="button" data-pathway="'+esc(p.id)+'" '+(p.id===state.pathway?'disabled':'')+'>'+(p.id===state.pathway?'Your current pathway':'Choose this pathway')+'</button></div>').join('')+'</div>';
   }
   function showLoading(){current=null;$('workspace').hidden=false;$('workspace').innerHTML='<div class="card"><p class="muted" role="status" aria-live="polite">Loading…</p></div>';}

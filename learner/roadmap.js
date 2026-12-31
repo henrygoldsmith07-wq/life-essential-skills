@@ -375,8 +375,10 @@
   }
 
   /* Human-readable Independence Profile. A progress report, not a qualification. */
-  function profile(state, data, today) {
-    const rm = roadmap(state, data, today);
+  function profile(state, data, today, precomputed) {
+    // A caller that already built the roadmap (the dashboard render) passes it
+    // in so the per-competency summaries are computed once, not twice.
+    const rm = precomputed || roadmap(state, data, today);
     const demonstrated = rm.capabilities.filter(c => c.status === 'demonstrated' && c.mode !== 'knowledge');
     const developing = rm.capabilities.filter(c => c.mode !== 'knowledge' && ['assisted', 'not-yet'].includes(c.status));
     const notStarted = rm.capabilities.filter(c => c.mode !== 'knowledge' && c.status === 'unassessed');
